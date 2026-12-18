@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -161,7 +162,7 @@ fun AppNavigationRail(
         Spacer(modifier = Modifier.weight(1f))
         AppTab.entries.forEachIndexed { index, tab ->
             NavigationRailItem(
-                modifier = Modifier.tourTarget(tab.tourTarget),
+                modifier = Modifier.tourTarget(tab.tourTarget).focusRing(RoundedCornerShape(16.dp)),
                 selected = selectedTabIndex == index,
                 onClick = { onSelectTab(index) },
                 icon = {
@@ -395,7 +396,7 @@ internal fun AppTopBarContent(
         },
         navigationIcon = {
             if (showBackButton) {
-                IconButton(onClick = onNavigateBack) {
+                IconButton(onClick = onNavigateBack, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.a11y_back))
                 }
             }
@@ -405,7 +406,7 @@ internal fun AppTopBarContent(
                 ClubStatsRoute,
                 is ClubDetailsRoute,
                 -> {
-                    IconButton(onClick = onNavigateToClubSearch) {
+                    IconButton(onClick = onNavigateToClubSearch, modifier = Modifier.focusRing(CircleShape)) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
                     }
                 }
@@ -415,6 +416,7 @@ internal fun AppTopBarContent(
                         TextButton(
                             onClick = onEndPoll,
                             enabled = !isEndingPoll,
+                            modifier = Modifier.focusRing(CircleShape),
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -428,6 +430,7 @@ internal fun AppTopBarContent(
                         TextButton(
                             onClick = onEndPotd,
                             enabled = !isEndingPotd,
+                            modifier = Modifier.focusRing(CircleShape),
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -443,7 +446,7 @@ internal fun AppTopBarContent(
                             onManageTeams = onManageTeams,
                         )
                     }
-                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON)) {
+                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON).focusRing(CircleShape)) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.settings_title))
                     }
                 }
@@ -471,6 +474,7 @@ private fun TeamSwitcherButton(
                 expanded = true
                 onOpen()
             },
+            modifier = Modifier.focusRing(CircleShape),
         ) {
             if (state.isSwitching) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -534,6 +538,7 @@ private fun TeamSwitcherButton(
                         expanded = false
                         if (!team.isActive) onSelectTeam(team.teamId)
                     },
+                    modifier = Modifier.focusRing(RectangleShape),
                 )
             }
             HorizontalDivider()
@@ -545,6 +550,7 @@ private fun TeamSwitcherButton(
                     expanded = false
                     onManageTeams()
                 },
+                modifier = Modifier.focusRing(RectangleShape),
             )
         }
     }

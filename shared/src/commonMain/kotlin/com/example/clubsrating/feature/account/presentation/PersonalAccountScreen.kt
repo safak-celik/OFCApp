@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -171,6 +172,7 @@ import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.PasswordPolicy
 import com.example.clubsrating.feature.account.domain.PasswordStrength
@@ -367,7 +369,7 @@ internal fun PersonalAccountScreen(
 
         // Signed-in accounts, verified or not, can always delete themselves.
         if (onDeleteAccount != null && state.canOfferAccountDeletion) {
-            TextButton(onClick = onDeleteAccount, enabled = !state.isBusy) {
+            TextButton(onClick = onDeleteAccount, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
             }
         }
@@ -445,7 +447,7 @@ private fun PendingLinkNotice(
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
     )
-    TextButton(onClick = { emit(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
+    TextButton(onClick = { emit(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
         Text(stringResource(Res.string.account_link_cancel))
     }
 }
@@ -599,6 +601,7 @@ private fun AccountFields(
                 TextButton(
                     onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
                     enabled = !state.isBusy,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Text(stringResource(Res.string.account_forgot_password))
                 }
@@ -652,7 +655,7 @@ private fun PasswordVisibilityToggle(
     visible: Boolean,
     onToggle: () -> Unit,
 ) {
-    IconButton(onClick = onToggle) {
+    IconButton(onClick = onToggle, modifier = Modifier.focusRing(CircleShape)) {
         Icon(
             imageVector = if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
             contentDescription = stringResource(if (visible) Res.string.login_password_hide else Res.string.login_password_show),
@@ -681,6 +684,7 @@ private fun AccountStatusMessage(
         TextButton(
             onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
             enabled = !state.isBusy,
+            modifier = Modifier.focusRing(CircleShape),
         ) {
             Text(stringResource(Res.string.account_reset_title))
         }
@@ -783,7 +787,7 @@ private fun SignedInActions(
         modifier = Modifier.fillMaxWidth(),
     )
     if (state.canOfferEmailChange) {
-        TextButton(onClick = { emit(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
+        TextButton(onClick = { emit(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
             Text(stringResource(Res.string.account_change_email_link))
         }
     }
@@ -820,11 +824,13 @@ private fun VerificationActions(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        TextButton(onClick = { emit(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
+        TextButton(onClick = {
+            emit(PersonalAccountEvent.StartEmailCorrection)
+        }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
             Text(stringResource(Res.string.account_correct_email_link))
         }
     }
-    TextButton(onClick = { emit(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
+    TextButton(onClick = { emit(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
         Text(stringResource(Res.string.common_logout))
     }
 }
@@ -835,7 +841,7 @@ private fun CancelAction(
     event: PersonalAccountEvent,
     emit: (PersonalAccountEvent) -> Unit,
 ) {
-    TextButton(onClick = { emit(event) }, enabled = !state.isBusy) {
+    TextButton(onClick = { emit(event) }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
         Text(stringResource(Res.string.account_correct_email_cancel))
     }
 }
@@ -847,7 +853,7 @@ private fun SwitchModeAction(
     target: PersonalAccountMode,
     emit: (PersonalAccountEvent) -> Unit,
 ) {
-    TextButton(onClick = { emit(PersonalAccountEvent.ModeChanged(target)) }, enabled = !state.isBusy) {
+    TextButton(onClick = { emit(PersonalAccountEvent.ModeChanged(target)) }, enabled = !state.isBusy, modifier = Modifier.focusRing(CircleShape)) {
         Text(
             stringResource(
                 if (target == PersonalAccountMode.REGISTER) Res.string.account_no_account else Res.string.account_use_existing,
@@ -1039,7 +1045,7 @@ private fun ProviderButton(
             disabledContainerColor = containerColor.copy(alpha = 0.5f),
             disabledContentColor = contentColor.copy(alpha = 0.5f),
         ),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).focusRing(MaterialTheme.shapes.medium),
     ) {
         if (isLoading) {
             LoadingSpinner(color = contentColor, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))

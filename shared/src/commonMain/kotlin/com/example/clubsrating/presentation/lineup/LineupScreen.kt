@@ -95,6 +95,7 @@ import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppColors
@@ -413,7 +414,7 @@ private fun FieldPositionItem(
         modifier =
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable(
+            .focusRing(RoundedCornerShape(12.dp)).clickable(
                 enabled = isClickable,
                 role = Role.Button,
                 onClick = {
@@ -561,7 +562,7 @@ private fun PlayerSelectionDialog(
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = if (query.isNotEmpty()) {
                         {
-                            IconButton(onClick = { query = "" }) {
+                            IconButton(onClick = { query = "" }, modifier = Modifier.focusRing(CircleShape)) {
                                 Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear_text))
                             }
                         }
@@ -605,11 +606,12 @@ private fun PlayerSelectionDialog(
                     OutlinedButton(
                         onClick = onRemovePlayer,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.focusRing(CircleShape),
                     ) {
                         Text(stringResource(Res.string.lineup_remove_player))
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(if (assignedPlayer == null) Res.string.lineup_player_done else Res.string.lineup_cancel))
                 }
             }
@@ -627,7 +629,9 @@ private fun PlayerSelectionRow(
     val style = appDesignStyle()
     val accent = if (assignedElsewhere != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
     Surface(
-        modifier = Modifier.fillMaxWidth().selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().focusRing(
+            RoundedCornerShape(12.dp),
+        ).selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         color = when {
             isSelected -> style.selectionCardSelectedColor

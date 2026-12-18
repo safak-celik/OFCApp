@@ -3,6 +3,7 @@ package com.example.clubsrating.components.buttons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +14,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
@@ -90,7 +92,7 @@ internal fun AppAdaptivePrimaryButton(
         Button(
             onClick = onClick,
             enabled = enabled,
-            modifier = modifier,
+            modifier = modifier.focusRing(CircleShape),
         ) {
             Text(text)
         }

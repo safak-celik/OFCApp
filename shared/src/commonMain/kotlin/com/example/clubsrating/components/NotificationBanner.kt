@@ -96,14 +96,14 @@ internal fun NotificationBanner(
                         .clip(CircleShape)
                         .background(primary)
                         .drawBehind { style.primaryButtonGlossBrush?.let { drawRect(it) } }
-                        .clickable(role = Role.Button, onClick = onAction)
+                        .focusRing(CircleShape).clickable(role = Role.Button, onClick = onAction)
                         .padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
-            IconButton(onClick = onDismiss) {
+            IconButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close), modifier = Modifier.size(20.dp))
             }
         }

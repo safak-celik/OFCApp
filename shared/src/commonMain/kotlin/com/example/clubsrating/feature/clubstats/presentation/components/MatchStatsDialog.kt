@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -86,6 +87,7 @@ import com.example.clubsrating.components.AppDialogSurface
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.appCardContainerColor
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchDetails
@@ -255,7 +257,7 @@ private fun MatchHeader(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp).focusRing(CircleShape)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.club_match_close))
                 }
             }
@@ -297,7 +299,7 @@ private fun MatchHeader(
                     Row(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .clickable(role = Role.Button, onClick = onOpponentClick)
+                            .focusRing(CircleShape).clickable(role = Role.Button, onClick = onOpponentClick)
                             .padding(
                                 horizontal = DimensionsImplementation.spacing.spacingXS,
                                 vertical = DimensionsImplementation.spacing.spacing3XS,
@@ -476,7 +478,7 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (player.isManOfTheMatch) Modifier.background(AppColors.AccentAmber.copy(alpha = 0.12f)) else Modifier)
-            .clickable(role = Role.Button) { expanded = !expanded }
+            .focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { expanded = !expanded }
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingS,
                 vertical = DimensionsImplementation.spacing.spacingXS,

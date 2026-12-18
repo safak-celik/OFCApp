@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -44,6 +45,7 @@ import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventType
 import com.example.clubsrating.presentation.teamcalendar.CreateEventDraft
@@ -226,6 +228,7 @@ private fun EventTypePicker(
                         onTypeChange(option)
                         expanded = false
                     },
+                    modifier = Modifier.focusRing(RectangleShape),
                 )
             }
         }

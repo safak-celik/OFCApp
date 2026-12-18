@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
@@ -53,6 +54,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.management.TeamMember
 import com.example.clubsrating.feature.team.domain.model.TeamRole
@@ -137,7 +139,7 @@ internal fun TeamDetailsScreen(
             )
         }
         if (state.isHost && section.showsDelete) {
-            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.RequestDelete) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.RequestDelete) }, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.team_details_delete), color = MaterialTheme.colorScheme.error)
             }
         }
@@ -187,16 +189,22 @@ private fun MemberCard(
             if (canManage) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     if (member.role == TeamRole.HOST) {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Demote(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.Demote(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_demote))
                         }
                     } else {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Promote(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.Promote(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_promote))
                         }
                     }
                     if (member.canBeRemoved) {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.RequestRemove(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.RequestRemove(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_remove), color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -252,6 +260,7 @@ private fun ConfirmationDialog(
             TextButton(
                 enabled = state.canConfirmPending,
                 onClick = { onEvent(TeamDetailsEvent.Confirm) },
+                modifier = Modifier.focusRing(CircleShape),
             ) {
                 Text(
                     stringResource(
@@ -266,7 +275,7 @@ private fun ConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.Cancel) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.Cancel) }, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.button_cancel))
             }
         },

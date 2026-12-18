@@ -86,6 +86,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.registration.EaClub
 import com.example.clubsrating.feature.team.domain.registration.RegisteredTeam
@@ -206,7 +207,9 @@ private fun SearchStep(
     state.results.forEach { club ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable(role = Role.Button) { onEvent(TeamRegistrationEvent.SelectClub(club)) },
+                modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                    onEvent(TeamRegistrationEvent.SelectClub(club))
+                },
                 headlineContent = { Text(club.name) },
                 supportingContent = { Text(platformLabel(club.platform)) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -245,7 +248,7 @@ private fun PlayerStep(
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.selectable(
+                modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).selectable(
                     selected = state.playerName == player,
                     role = Role.RadioButton,
                     onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
@@ -54,6 +55,7 @@ import com.example.clubsrating.components.RatingCard
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.model.user.User
@@ -280,10 +282,12 @@ private fun IncompleteBallotDialog(
         title = { Text(stringResource(Res.string.survey_incomplete_title), modifier = Modifier.semantics { heading() }) },
         text = { Text(pluralStringResource(Res.plurals.survey_incomplete_text, missing, missing)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(Res.string.survey_incomplete_submit)) }
+            TextButton(onClick = onConfirm, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.survey_incomplete_submit)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.survey_incomplete_continue)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
+                Text(stringResource(Res.string.survey_incomplete_continue))
+            }
         },
     )
 }

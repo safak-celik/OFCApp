@@ -100,6 +100,7 @@ import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.components.tour.LocalTourTargets
@@ -612,7 +613,7 @@ private fun HomeVotingActionChip(
     val voteMissingDescription = stringResource(Res.string.home_vote_missing)
     Surface(
         onClick = onClick,
-        modifier = modifier.semantics { if (isVoteMissing) stateDescription = voteMissingDescription },
+        modifier = modifier.focusRing(MaterialTheme.shapes.medium).semantics { if (isVoteMissing) stateDescription = voteMissingDescription },
         shape = MaterialTheme.shapes.medium,
         color = style.homeVotingActionContainerColor,
         contentColor = style.homeVotingActionContentColor,

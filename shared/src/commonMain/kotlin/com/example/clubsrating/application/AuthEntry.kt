@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -39,6 +40,7 @@ import clubsrating.composeapp.generated.resources.team_redeem_title
 import clubsrating.composeapp.generated.resources.team_reg_title
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.account.presentation.PersonalAccountMode
 import com.example.clubsrating.feature.account.presentation.PersonalAccountRoot
@@ -226,7 +228,7 @@ private fun AuthEntryScaffold(
                         title = { Text(text = title) },
                         navigationIcon = {
                             if (currentScreen != AuthEntryScreen.TEAM_HUB) {
-                                IconButton(onClick = onBack) {
+                                IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = stringResource(Res.string.register_team_back),
@@ -236,7 +238,7 @@ private fun AuthEntryScaffold(
                         },
                         actions = {
                             if (currentScreen == AuthEntryScreen.TEAM_HUB) {
-                                IconButton(onClick = onOpenAccount) {
+                                IconButton(onClick = onOpenAccount, modifier = Modifier.focusRing(CircleShape)) {
                                     Icon(
                                         imageVector = Icons.Rounded.AccountCircle,
                                         contentDescription = stringResource(Res.string.auth_title_account),

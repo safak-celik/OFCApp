@@ -70,6 +70,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
@@ -222,7 +223,7 @@ private fun CreatedCodeCard(
                 onClick = { clipboard.setText(AnnotatedString(formatted)) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = onDone) { Text(stringResource(Res.string.team_inv_done)) }
+            TextButton(onClick = onDone, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.team_inv_done)) }
         }
     }
 }
@@ -380,7 +381,9 @@ private fun RosterPlayerCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (activeInvitation != null) {
-                        TextButton(enabled = !isBusy, onClick = { onEvent(TeamInvitationsEvent.Revoke(activeInvitation.id)) }) {
+                        TextButton(enabled = !isBusy, onClick = {
+                            onEvent(TeamInvitationsEvent.Revoke(activeInvitation.id))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_inv_revoke))
                         }
                     }

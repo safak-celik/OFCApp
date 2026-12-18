@@ -114,6 +114,7 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.getDisplayAppVersionName
@@ -304,7 +305,7 @@ private fun SettingsScreenContent(
 
         if (onDeleteAccount != null) {
             item {
-                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth().focusRing(CircleShape)) {
                     Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -422,7 +423,9 @@ private fun ProfileThemeModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable(role = Role.Button) { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                showThemeDialog = true
+            }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -468,7 +471,7 @@ private fun ProfileThemeModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .selectable(selected = mode == selectedMode, role = Role.RadioButton) {
+                                .focusRing(RoundedCornerShape(12.dp)).selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -536,7 +539,9 @@ private fun ProfileThemeColorModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable(role = Role.Button) { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                showThemeDialog = true
+            }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -591,7 +596,7 @@ private fun ProfileThemeColorModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .selectable(selected = mode == selectedMode, role = Role.RadioButton) {
+                                .focusRing(RoundedCornerShape(12.dp)).selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -707,7 +712,9 @@ private fun ProfileToggleItem(
     ) {
         Row(
             // The whole row is the switch for screen readers: title and description become its name.
-            modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange).padding(20.dp),
+            modifier = Modifier.focusRing(
+                RoundedCornerShape(12.dp),
+            ).toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange).padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -745,7 +752,7 @@ private fun ActionCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable(role = Role.Button) { onClick() }.padding(20.dp),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -54,6 +55,7 @@ import clubsrating.composeapp.generated.resources.lineup_editor_title
 import clubsrating.composeapp.generated.resources.lineup_preset_missing_players
 import clubsrating.composeapp.generated.resources.lineup_preset_save
 import com.example.clubsrating.components.LoadingBar
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
@@ -137,7 +139,7 @@ private fun EditorTopRow(
     onEvent: (LineupEvent) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.CancelEditing) }) {
+        IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.CancelEditing) }, modifier = Modifier.focusRing(CircleShape)) {
             Icon(
                 Icons.Rounded.Close,
                 tint = MaterialTheme.colorScheme.onSurface,
@@ -153,7 +155,9 @@ private fun EditorTopRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        TextButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.SAVE)) }) {
+        TextButton(enabled = !state.isSaving, onClick = {
+            onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.SAVE))
+        }, modifier = Modifier.focusRing(CircleShape)) {
             Text(stringResource(Res.string.lineup_preset_save))
         }
     }
@@ -176,7 +180,7 @@ private fun FormationRow(
             enabled = !state.isSaving,
             modifier = Modifier.heightIn(min = 48.dp).semantics {
                 contentDescription = "$formationLabel: ${state.selectedFormation.label}"
-            },
+            }.focusRing(MaterialTheme.shapes.medium),
             shape = MaterialTheme.shapes.medium,
         ) {
             Text(state.selectedFormation.label)
@@ -191,7 +195,9 @@ private fun FormationRow(
         )
         // Public visibility belongs to the team's active lineup; a variant is renamed or deleted outside the editor.
         if (state.viewedPreset == null) {
-            IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS)) }) {
+            IconButton(enabled = !state.isSaving, onClick = {
+                onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS))
+            }, modifier = Modifier.focusRing(CircleShape)) {
                 Icon(
                     tint = MaterialTheme.colorScheme.onSurface,
                     imageVector = Icons.Rounded.MoreVert,

@@ -37,6 +37,7 @@ import clubsrating.composeapp.generated.resources.calendar_time
 import clubsrating.composeapp.generated.resources.no_entries
 import com.example.clubsrating.components.AppDialog
 import com.example.clubsrating.components.AppDialogSurface
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventParticipantUiModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventType
@@ -128,7 +129,7 @@ private fun ParticipantsHeader(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                IconButton(onClick = onDismiss) {
+                IconButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.button_close))
                 }
             }

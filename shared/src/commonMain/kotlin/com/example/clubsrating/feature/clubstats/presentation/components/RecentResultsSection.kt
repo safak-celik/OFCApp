@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Refresh
@@ -52,6 +53,7 @@ import clubsrating.composeapp.generated.resources.not_loaded_desc
 import clubsrating.composeapp.generated.resources.not_loaded_results
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchDetails
@@ -214,7 +216,7 @@ private fun RecentResultRow(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingS,
                 vertical = DimensionsImplementation.spacing.spacingXS,

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -65,6 +66,7 @@ import com.example.clubsrating.components.appCardContainerColor
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppAdaptivePrimaryButton
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -156,7 +158,7 @@ private fun ComparisonHeader(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp).focusRing(CircleShape)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close))
                 }
             }
@@ -223,7 +225,7 @@ private fun ColumnScope.ComparisonSelection(
         state.favoriteClubs.forEach { club ->
             val selected = state.comparisonClubs.any { it.comparisonKey() == club.comparisonKey() }
             AppGlassSurface(
-                modifier = Modifier.fillMaxWidth().toggleable(
+                modifier = Modifier.fillMaxWidth().focusRing(RoundedCornerShape(12.dp)).toggleable(
                     value = selected,
                     enabled = selected || state.comparisonClubs.size < 2,
                     role = Role.Checkbox,
@@ -377,7 +379,7 @@ private fun ComparisonTeamStatus(
                     color = MaterialTheme.colorScheme.error,
                 )
                 result.exceptionOrNull()?.let { Text(stringResource(it.toAppError().description), style = MaterialTheme.typography.bodySmall) }
-                TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = onRetry, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
             }
 
             result != null -> {
@@ -397,7 +399,7 @@ private fun ComparisonTeamStatus(
                         color = MaterialTheme.colorScheme.error,
                     )
                     Text(stringResource(error.toAppError().description), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+                    TextButton(onClick = onRetry, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
                 }?.getOrNull()?.staleSince?.let { EaStaleDataNotice(it, onRetry) }
             }
         }

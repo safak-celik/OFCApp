@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -27,6 +28,7 @@ import clubsrating.composeapp.generated.resources.calendar_response_accepted
 import clubsrating.composeapp.generated.resources.calendar_response_declined
 import clubsrating.composeapp.generated.resources.calendar_time
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventUiModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarResponse
@@ -50,7 +52,7 @@ fun AnsweredTeamCalendarEventCard(
     AppCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .clickable(
+                .focusRing(RoundedCornerShape(12.dp)).clickable(
                     role = Role.Button,
                     onClickLabel = stringResource(Res.string.calendar_event_details),
                     onClick = onClick,

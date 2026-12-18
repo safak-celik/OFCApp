@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -85,6 +87,7 @@ import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
@@ -107,7 +110,7 @@ internal fun LineupPresetControls(
             OutlinedButton(
                 onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.PRESETS)) },
                 enabled = !state.isSaving && !state.isLoading,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).focusRing(MaterialTheme.shapes.medium),
                 contentPadding = PaddingValues(
                     horizontal = DimensionsImplementation.spacing.spacingXS,
                     vertical = DimensionsImplementation.spacing.spacingXXS,
@@ -131,7 +134,7 @@ internal fun LineupPresetControls(
                             )
                         },
                         enabled = !state.isSaving,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = 48.dp).focusRing(CircleShape),
                         contentPadding = PaddingValues(
                             horizontal = DimensionsImplementation.spacing.spacingXS,
                             vertical = DimensionsImplementation.spacing.spacingXXS,
@@ -144,6 +147,7 @@ internal fun LineupPresetControls(
                     IconButton(
                         onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS)) },
                         enabled = !state.isSaving,
+                        modifier = Modifier.focusRing(CircleShape),
                     ) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.lineup_editor_options))
                     }
@@ -208,12 +212,16 @@ internal fun LineupLibraryDialogs(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { onEvent(LineupEvent.SavePresetName) }, enabled = state.canSubmitPresetName) {
+                TextButton(onClick = {
+                    onEvent(LineupEvent.SavePresetName)
+                }, enabled = state.canSubmitPresetName, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.lineup_preset_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(LineupEvent.DismissPresetNameDialog) }, enabled = !state.isSaving) {
+                TextButton(onClick = {
+                    onEvent(LineupEvent.DismissPresetNameDialog)
+                }, enabled = !state.isSaving, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.lineup_cancel))
                 }
             },
@@ -245,12 +253,16 @@ internal fun LineupLibraryDialogs(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { onEvent(LineupEvent.ConfirmPendingAction) }, enabled = !state.isSaving) {
+                TextButton(onClick = {
+                    onEvent(LineupEvent.ConfirmPendingAction)
+                }, enabled = !state.isSaving, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.lineup_preset_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(LineupEvent.DismissPendingAction) }, enabled = !state.isSaving) {
+                TextButton(onClick = {
+                    onEvent(LineupEvent.DismissPendingAction)
+                }, enabled = !state.isSaving, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.lineup_cancel))
                 }
             },
@@ -300,7 +312,7 @@ internal fun LineupEditorPanelContent(
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
             )
-            IconButton(onClick = { onEvent(LineupEvent.CloseEditorPanel) }) {
+            IconButton(onClick = { onEvent(LineupEvent.CloseEditorPanel) }, modifier = Modifier.focusRing(CircleShape)) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.lineup_cancel))
             }
         }
@@ -356,10 +368,12 @@ internal fun LineupEditorPanelContent(
                     state.visibilityFailure?.let { Text(stringResource(it.error.description), color = MaterialTheme.colorScheme.error) }
                 } else {
                     Text(stringResource(Res.string.lineup_editor_private_hint), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.RENAME)) }) {
+                    TextButton(onClick = {
+                        onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.RENAME))
+                    }, modifier = Modifier.focusRing(CircleShape)) {
                         Text(stringResource(Res.string.lineup_preset_rename))
                     }
-                    TextButton(onClick = { onEvent(LineupEvent.DeletePreset) }) {
+                    TextButton(onClick = { onEvent(LineupEvent.DeletePreset) }, modifier = Modifier.focusRing(CircleShape)) {
                         Text(stringResource(Res.string.lineup_preset_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -376,7 +390,7 @@ private fun LineupSelectionRow(
 ) {
     ListItem(
         leadingContent = { RadioButton(selected = selected, onClick = null) },
-        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Text(label)
@@ -391,7 +405,7 @@ private fun LineupSheetAction(
 ) {
     ListItem(
         supportingContent = { Text(description) },
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Text(title, fontWeight = FontWeight.SemiBold)
@@ -406,7 +420,7 @@ internal fun LineupLibraryError(
     state.libraryError?.let {
         Text(lineupFailureMessage(it), color = MaterialTheme.colorScheme.error)
         if (it == LineupFailure.UNAVAILABLE) {
-            TextButton(onClick = { onEvent(LineupEvent.RetryPresets) }, enabled = !state.isSaving) {
+            TextButton(onClick = { onEvent(LineupEvent.RetryPresets) }, enabled = !state.isSaving, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.common_retry))
             }
         }

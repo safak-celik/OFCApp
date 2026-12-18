@@ -148,7 +148,7 @@ private fun ClearableRatingBadge(
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
             .background(color.copy(alpha = 0.15f))
-            .clickable(onClickLabel = clearLabel, role = Role.Button, onClick = onClear)
+            .focusRing(CircleShape).clickable(onClickLabel = clearLabel, role = Role.Button, onClick = onClear)
             .padding(start = spacing.spacingS, end = spacing.spacingXS, top = spacing.spacing3XS, bottom = spacing.spacing3XS),
         horizontalArrangement = Arrangement.spacedBy(spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
@@ -231,7 +231,7 @@ fun NumberRatingBar(
                                     if (isSelected) style.ratingSelectedBorderColor else style.ratingUnselectedBorderColor,
                                     RoundedCornerShape(8.dp),
                                 )
-                                .selectable(
+                                .focusRing(RoundedCornerShape(12.dp)).selectable(
                                     selected = isSelected,
                                     role = Role.RadioButton,
                                     onClick = {

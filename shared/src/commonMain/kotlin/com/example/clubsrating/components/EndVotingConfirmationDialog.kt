@@ -1,5 +1,6 @@
 package com.example.clubsrating.components
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,12 +48,13 @@ fun EndVotingConfirmationDialog(
                     onDismiss()
                     onConfirm()
                 },
+                modifier = Modifier.focusRing(CircleShape),
             ) {
                 Text(stringResource(Res.string.end_voting_confirm_action), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.button_cancel)) }
         },
     )
 }

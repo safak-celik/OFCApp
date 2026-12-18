@@ -83,7 +83,7 @@ fun PlayerSummaryBar(
 
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusRing(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         color = if (isHighlighted) style.highlightedSummaryContainerColor else style.summaryContainerColor,
         border = if (isHighlighted) {

@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -130,6 +132,7 @@ import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.toAppError
@@ -238,6 +241,7 @@ internal fun ClubSearchScreenContent(
                     onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) },
                     enabled = !state.isSyncingMatchNotifications &&
                         state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Text(
                         stringResource(
@@ -251,7 +255,7 @@ internal fun ClubSearchScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(ClubSearchEvent.DismissNotificationPrompt) }) {
+                TextButton(onClick = { onEvent(ClubSearchEvent.DismissNotificationPrompt) }, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.club_search_match_notifications_later))
                 }
             },
@@ -271,9 +275,12 @@ internal fun ClubSearchScreenContent(
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
-                    IconButton(onClick = {
-                        onEvent(ClubSearchEvent.UpdateQuery(""))
-                    }) {
+                    IconButton(
+                        onClick = {
+                            onEvent(ClubSearchEvent.UpdateQuery(""))
+                        },
+                        modifier = Modifier.focusRing(CircleShape),
+                    ) {
                         Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_clear_text))
                     }
                 }
@@ -327,7 +334,7 @@ internal fun ClubSearchScreenContent(
                             actionLabel = stringResource(Res.string.common_retry),
                             onAction = { onEvent(ClubSearchEvent.LoadHistory) },
                         )
-                        TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                        TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.club_search_recent_clear))
                         }
                     }
@@ -346,7 +353,7 @@ internal fun ClubSearchScreenContent(
                 if (state.query.trim().length < 3) {
                     if (state.favoriteClubs.size >= 2) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            TextButton(onClick = { onEvent(ClubSearchEvent.OpenComparison) }) {
+                            TextButton(onClick = { onEvent(ClubSearchEvent.OpenComparison) }, modifier = Modifier.focusRing(CircleShape)) {
                                 Text(stringResource(Res.string.club_compare_title))
                             }
                         }
@@ -365,6 +372,7 @@ internal fun ClubSearchScreenContent(
                                 IconButton(
                                     onClick = { showFavoritesInfo = true },
                                     interactionSource = interactionSource,
+                                    modifier = Modifier.focusRing(CircleShape),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Info,
@@ -420,7 +428,7 @@ internal fun ClubSearchScreenContent(
                                     Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                     Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
                                 }
-                                TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                                TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }, modifier = Modifier.focusRing(CircleShape)) {
                                     Text(stringResource(Res.string.club_search_recent_clear))
                                 }
                             }
@@ -551,7 +559,7 @@ private fun FavoritesInfoDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.button_close)) }
         },
     )
 }
@@ -603,7 +611,7 @@ private fun ClubSearchResultCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().clickable(
+            modifier = Modifier.fillMaxWidth().focusRing(RoundedCornerShape(12.dp)).clickable(
                 role = Role.Button,
                 onClick = onClick,
             ).padding(vertical = DimensionsImplementation.spacing.spacingXS),
@@ -628,6 +636,7 @@ private fun ClubSearchResultCard(
                 IconButton(
                     onClick = onFavoriteToggle,
                     enabled = isFavorite || canAddFavorite,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
@@ -645,6 +654,7 @@ private fun ClubSearchResultCard(
                     IconButton(
                         onClick = onMatchNotificationsToggle,
                         enabled = !matchNotificationsBusy && (matchNotificationsEnabled || canEnableMatchNotifications),
+                        modifier = Modifier.focusRing(CircleShape),
                     ) {
                         Icon(
                             if (matchNotificationsEnabled) Icons.Default.NotificationsActive else Icons.Outlined.NotificationsNone,

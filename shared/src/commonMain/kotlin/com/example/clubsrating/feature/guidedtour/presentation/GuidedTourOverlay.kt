@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +59,7 @@ import clubsrating.composeapp.generated.resources.guided_tour_progress
 import clubsrating.composeapp.generated.resources.guided_tour_skip
 import clubsrating.composeapp.generated.resources.guided_tour_start
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.isAppInDarkTheme
@@ -246,16 +248,16 @@ private fun TourCaption(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (isWelcome) {
-                TextButton(onClick = { onEvent(GuidedTourEvent.Postpone) }, colors = textButtonColors) {
+                TextButton(onClick = { onEvent(GuidedTourEvent.Postpone) }, colors = textButtonColors, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.guided_tour_later))
                 }
             } else if (!isLast) {
-                TextButton(onClick = { onEvent(GuidedTourEvent.Skip) }, colors = textButtonColors) {
+                TextButton(onClick = { onEvent(GuidedTourEvent.Skip) }, colors = textButtonColors, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.guided_tour_skip))
                 }
             }
             if (index > 1) {
-                TextButton(onClick = { onEvent(GuidedTourEvent.Previous) }, colors = textButtonColors) {
+                TextButton(onClick = { onEvent(GuidedTourEvent.Previous) }, colors = textButtonColors, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.guided_tour_back))
                 }
             }

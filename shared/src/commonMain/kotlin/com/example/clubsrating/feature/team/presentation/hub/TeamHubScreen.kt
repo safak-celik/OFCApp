@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -50,6 +52,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.rememberSkeletonColor
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipSummary
@@ -116,7 +119,9 @@ internal fun TeamHubScreen(
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
             state.isLoading || state.isSwitching -> LoadingSpinner()
             state.hasError -> {
-                TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = {
+                    onEvent(TeamHubEvent.Refresh)
+                }, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
             }
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
@@ -124,7 +129,9 @@ internal fun TeamHubScreen(
             val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching, role = Role.Button) {
+                    modifier = Modifier.fillMaxWidth().focusRing(
+                        RoundedCornerShape(12.dp),
+                    ).clickable(enabled = !state.isSwitching, role = Role.Button) {
                         onEvent(TeamHubEvent.Select(team.teamId))
                     }
                         .padding(DimensionsImplementation.spacing.spacingS),

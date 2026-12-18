@@ -108,6 +108,7 @@ import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
@@ -416,7 +417,7 @@ private fun ClubLineupSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                IconButton(onClick = onShowInfo, interactionSource = interactionSource) {
+                IconButton(onClick = onShowInfo, interactionSource = interactionSource, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
                         tint = if (pressed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -452,6 +453,7 @@ private fun ClubLineupHeader(
                 IconButton(
                     enabled = !state.isSaving && !state.isLoading,
                     onClick = { onEvent(LineupEvent.StartEditing) },
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         tint = AppColors.PrimaryColor,
@@ -462,6 +464,7 @@ private fun ClubLineupHeader(
                 IconButton(
                     enabled = !state.isSaving && !state.isSharingLineup,
                     onClick = { onEvent(LineupEvent.ShareLineup) },
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
@@ -514,7 +517,7 @@ private fun PublicLineupInfoDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.button_close)) }
         },
     )
 }
@@ -685,7 +688,7 @@ private fun LineupPlayerStatsDialog(
             }
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.align(Alignment.End),
+                modifier = Modifier.align(Alignment.End).focusRing(CircleShape),
             ) {
                 Text(stringResource(Res.string.button_close))
             }
@@ -890,7 +893,7 @@ private fun TopPerformerSection(
                 rank = index + 1,
                 title = cardTitles[index],
                 modifier = onPlayerClick?.let { click ->
-                    cardModifier.clickable(role = Role.Button) { click(item.playerName) }
+                    cardModifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { click(item.playerName) }
                 } ?: cardModifier,
                 percentage = isPercentage,
                 currentValue = item.value,
