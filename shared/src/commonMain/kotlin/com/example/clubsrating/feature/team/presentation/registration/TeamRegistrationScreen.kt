@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -201,7 +203,7 @@ private fun SearchStep(
     state.results.forEach { club ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.SelectClub(club)) },
+                modifier = Modifier.clickable(role = Role.Button) { onEvent(TeamRegistrationEvent.SelectClub(club)) },
                 headlineContent = { Text(club.name) },
                 supportingContent = { Text(platformLabel(club.platform)) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -240,12 +242,17 @@ private fun PlayerStep(
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                modifier = Modifier.selectable(
+                    selected = state.playerName == player,
+                    role = Role.RadioButton,
+                    onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                ),
                 headlineContent = { Text(player) },
                 leadingContent = {
                     RadioButton(
                         selected = state.playerName == player,
-                        onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                        // The whole row is the selectable target; the radio only mirrors its state.
+                        onClick = null,
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),

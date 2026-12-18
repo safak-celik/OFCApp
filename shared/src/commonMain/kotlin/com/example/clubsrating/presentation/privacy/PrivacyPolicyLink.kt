@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.privacy_policy_link
@@ -19,7 +20,7 @@ fun PrivacyPolicyTextLink(modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     Text(
         text = stringResource(Res.string.privacy_policy_link),
-        modifier = modifier.clickable { uriHandler.openUri(PRIVACY_POLICY_URL) },
+        modifier = modifier.clickable(role = Role.Button) { uriHandler.openUri(PRIVACY_POLICY_URL) },
         style = AppTextStyles.bodySmall(),
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,

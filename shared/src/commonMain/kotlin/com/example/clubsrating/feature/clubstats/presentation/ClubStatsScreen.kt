@@ -59,6 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -883,7 +884,7 @@ private fun TopPerformerSection(
                 rank = index + 1,
                 title = cardTitles[index],
                 modifier = onPlayerClick?.let { click ->
-                    cardModifier.clickable { click(item.playerName) }
+                    cardModifier.clickable(role = Role.Button) { click(item.playerName) }
                 } ?: cardModifier,
                 percentage = isPercentage,
                 currentValue = item.value,

@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -356,23 +357,23 @@ internal fun ClubSearchScreenContent(
                                 val pressed by interactionSource.collectIsPressedAsState()
                                 Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
                                 Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
-                                Icon(
-                                    imageVector = Icons.Outlined.Info,
-                                    contentDescription = stringResource(Res.string.club_search_favorites_info_open),
-                                    tint =
-                                    if (pressed) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(20.dp).clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null,
-                                        onClick = {
-                                            showFavoritesInfo = true
+                                // IconButton keeps the 48dp touch target and the button role for screen readers.
+                                IconButton(
+                                    onClick = { showFavoritesInfo = true },
+                                    interactionSource = interactionSource,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Info,
+                                        contentDescription = stringResource(Res.string.club_search_favorites_info_open),
+                                        tint =
+                                        if (pressed) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                    ),
-                                )
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
                         }
                         items(favoriteSectionClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
@@ -593,7 +594,12 @@ private fun ClubSearchResultCard(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = DimensionsImplementation.spacing.spacingXS)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().clickable(
+                role = Role.Button,
+                onClick = onClick,
+            ).padding(vertical = DimensionsImplementation.spacing.spacingXS),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,

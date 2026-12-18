@@ -407,6 +407,7 @@ private fun FieldPositionItem(
             .clip(RoundedCornerShape(16.dp))
             .clickable(
                 enabled = isClickable,
+                role = Role.Button,
                 onClick = {
                     if (isEditable) {
                         onClick()

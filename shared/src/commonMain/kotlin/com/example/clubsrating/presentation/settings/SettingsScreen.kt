@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -419,7 +421,7 @@ private fun ProfileThemeModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.clickable(role = Role.Button) { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -464,7 +466,7 @@ private fun ProfileThemeModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -532,7 +534,7 @@ private fun ProfileThemeColorModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.clickable(role = Role.Button) { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -586,7 +588,7 @@ private fun ProfileThemeColorModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -739,7 +741,7 @@ private fun ActionCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { onClick() }.padding(20.dp),
+            modifier = Modifier.clickable(role = Role.Button) { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

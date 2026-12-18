@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -123,7 +124,9 @@ internal fun TeamHubScreen(
             val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onEvent(TeamHubEvent.Select(team.teamId)) }
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching, role = Role.Button) {
+                        onEvent(TeamHubEvent.Select(team.teamId))
+                    }
                         .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
