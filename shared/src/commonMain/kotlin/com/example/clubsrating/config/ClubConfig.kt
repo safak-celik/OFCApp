@@ -1,7 +1,5 @@
 package com.example.clubsrating.config
 
-import com.example.clubsrating.domain.model.config.DomainClubDefinition
-
 data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
     val firestoreId: String
         get() = key
@@ -29,78 +27,12 @@ object ClubCatalog {
         )
 
     private var runtimeClubs: List<ClubDefinition> = builtInClubs
-    private var remoteClubs: List<ClubDefinition> = emptyList()
 
     val all: List<ClubDefinition>
         get() = runtimeClubs
 
-    val registeredClubs: List<ClubDefinition>
-        get() = remoteClubs
-
     val default: ClubDefinition
         get() = all.firstOrNull() ?: fallbackClub
-
-    /**
-     * Aktualisiert den Laufzeit-Katalog aus Remote Config.
-     * Built-in Clubs bleiben als Fallback erhalten; gleiche Keys werden remote ueberschrieben.
-     */
-    fun applyRemoteClubs(remoteClubs: List<ClubDefinition>) {
-        val mergedByKey = linkedMapOf<String, ClubDefinition>()
-        builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
-        remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
-        this.remoteClubs = remoteClubs
-        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
-    }
-
-    fun applyRemoteDomainClubs(remoteClubs: List<DomainClubDefinition>) {
-        applyRemoteClubs(
-            remoteClubs.map { club ->
-                ClubDefinition(
-                    key = club.key,
-                    eaClubId = club.eaClubId,
-                    platform = club.platform,
-                    displayName = club.displayName,
-                )
-            },
-        )
-    }
-
-    fun registerEaSearchResults(eaClubs: List<ClubDefinition>): List<ClubDefinition> {
-        if (eaClubs.isEmpty()) return emptyList()
-
-        val mergedByKey = linkedMapOf<String, ClubDefinition>()
-        runtimeClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
-
-        val registeredClubs =
-            eaClubs.map { eaClub ->
-                val existingClub =
-                    runtimeClubs.firstOrNull { club ->
-                        club.eaClubId == eaClub.eaClubId &&
-                            club.platform.equals(eaClub.platform, ignoreCase = true)
-                    }
-
-                val clubToRegister = existingClub ?: eaClub
-                mergedByKey[clubToRegister.key.trim().lowercase()] = clubToRegister
-                clubToRegister
-            }
-
-        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
-        return registeredClubs
-    }
-
-    fun findByKey(clubKey: String?): ClubDefinition? {
-        val normalizedKey = clubKey?.trim().orEmpty()
-        if (normalizedKey.isEmpty()) return null
-        return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
-    }
-
-    fun isRegisteredClub(club: ClubDefinition): Boolean = remoteClubs.any { registeredClub ->
-        registeredClub.key.equals(club.key, ignoreCase = true) ||
-            (
-                registeredClub.eaClubId == club.eaClubId &&
-                    registeredClub.platform.equals(club.platform, ignoreCase = true)
-                )
-    }
 }
 
 object ActiveClub {
@@ -115,12 +47,6 @@ object ActiveClub {
     fun setCurrent(club: ClubDefinition) {
         if (currentClub != club) revision++
         currentClub = club
-    }
-
-    fun setCurrentByKey(clubKey: String): Boolean {
-        val targetClub = ClubCatalog.findByKey(clubKey) ?: return false
-        setCurrent(targetClub)
-        return true
     }
 
     fun resetToDefault() {

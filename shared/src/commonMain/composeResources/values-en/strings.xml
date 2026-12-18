@@ -76,7 +76,6 @@
     <string name="calendar_export_invalid_time">This time does not exist in your current time zone. The event cannot be exported.</string>
     <string name="calendar_export_unavailable">This event is no longer available for export.</string>
     <!-- App -->
-    <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Loading session...</string>
 
     <!-- Navigation -->
@@ -98,35 +97,10 @@
     <string name="voting_end_after_five_minutes">After 5 minutes</string>
 
     <!-- Login -->
-    <string name="login_title">Login</string>
-    <string name="login_user_label">User</string>
-    <string name="login_password_label">Password (6 digits)</string>
     <string name="login_password_show">Show password</string>
     <string name="login_password_hide">Hide password</string>
-    <string name="login_locked_seconds">Password field locked: %1$d seconds remaining</string>
-    <string name="login_submit">Log in</string>
-    <string name="login_club_label">Team</string>
-    <string name="login_club_search_loading">Searching EA teams...</string>
-    <string name="login_register_team_not_found">Team not found? Register it now</string>
-    <string name="login_host_names_separator">or</string>
-    <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
     <string name="login_welcome_title">Welcome to the Clubs Rating App</string>
     <string name="login_welcome_personal_account">Personal account (beta)</string>
-    <string name="register_team_title">Register team</string>
-    <string name="register_team_search_label">Search team</string>
-    <string name="register_team_players_loading">Loading player list...</string>
-    <string name="register_team_hosts_title">Select host users</string>
-    <string name="register_team_hosts_label">Host users</string>
-    <string name="register_team_email_label">Your Email</string>
-    <string name="register_team_continue">Complete registration</string>
-    <string name="register_team_next">Next</string>
-    <string name="register_team_step_email_title">Complete registration</string>
-    <string name="register_team_success_title">Registration successful</string>
-    <string name="register_team_open_email">Open email app</string>
-    <string name="register_team_registration_done">Registration completed. The passwords were sent by email.</string>
-    <string name="register_team_already_registered">This team is already registered. Please use login.</string>
-    <string name="register_team_missing_hint">Team not found? Send me a short message so I can check the search.</string>
-    <string name="register_team_contact_missing">Report team by email</string>
     <string name="register_team_back">Back</string>
 
     <!-- Home -->
@@ -222,8 +196,6 @@
 
     <!-- Club Stats -->
     <string name="club_stats_loading">Loading official Pro Club statistics…</string>
-    <string name="club_stats_unavailable_title">Live statistics currently unavailable.</string>
-    <string name="club_stats_unavailable_desc">EA data could not be loaded. Check your connection or try again in a moment.</string>
     <string name="club_stats_stat_matches">Matches</string>
     <string name="club_stats_stat_rank">Top ranking</string>
     <string name="club_stats_current_division">Current league</string>
@@ -334,12 +306,9 @@
     <string name="club_search_favorites_error_desc">Favorites could not be loaded or saved. Please try again.</string>
     <string name="club_search_intro_title">Discover teams</string>
     <string name="club_search_intro_desc">Search for a team and explore its statistics. Save up to five favorites or revisit teams from your history.</string>
-    <string name="club_search_error_desc">EA search is currently unreachable. Check your connection and try again.</string>
     <string name="club_search_history_error">History unavailable</string>
     <string name="club_stats_cached_data_notice">EA data could not be refreshed. Showing cached data from %1$s.</string>
     <string name="club_search_history_error_desc">Local history could not be loaded or saved. Try again or clear the history.</string>
-    <string name="club_search_error">Team search is currently unavailable.</string>
-    <string name="club_stats_results_unavailable">Results unavailable</string>
     <string name="club_stats_players_unavailable">Player statistics could not be loaded. Pull down to retry.</string>
 
     <!-- LineUp -->
@@ -379,7 +348,6 @@
     <string name="lineup_filter_one_striker">1 striker</string>
     <string name="lineup_filter_strikers">%1$d strikers</string>
     <string name="lineup_share">Share lineup as an image</string>
-    <string name="lineup_share_button">Share</string>
     <string name="lineup_share_failed">Could not share the lineup.</string>
     <string name="lineup_public_toggle">Show lineup to other teams</string>
     <string name="lineup_public_hint">Other teams can see your saved lineup when they find your team.</string>
@@ -435,17 +403,10 @@
     <string name="player_ratings_invalid_info_title">Note on greyed-out ratings</string>
     <string name="player_ratings_invalid_info_message">Greyed-out bars show votes that are not included in the average score.</string>
 
-    <!-- Login / Host Security -->
-    <string name="login_host_password_gate_title">Password Overview</string>
-    <string name="host_password_player_count">%1$d players</string>
-    <string name="host_password_copy_copied">Copied</string>
-    <string name="host_password_copy_action">Copy password</string>
-
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_section_team">Team management</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Enable or disable anonymous usage analytics.</string>
     <string name="settings_feedback_title">App Feedback</string>
@@ -475,7 +436,6 @@
     <string name="settings_theme_color_mode_cyber_description">Bright, high-contrast and futuristic.</string>
     <string name="settings_theme_color_mode_stealth_description">Dark, minimal and especially subtle.</string>
     <string name="settings_theme_color_mode_crimson_description">Powerful, intense and dynamic.</string>
-    <string name="settings_password_search_user">Search player</string>
     <string name="settings_app_version">App version: %1$s</string>
 
     <!-- Accessibility -->
@@ -553,16 +513,11 @@
     <string name="calendar_upcoming_title">Upcoming events</string>
     <string name="calendar_declined_title">Declined events</string>
     <string name="calendar_event_details">Open event details</string>
-    <plurals name="calendar_pending_count">
-        <item quantity="one">%1$d response pending</item>
-        <item quantity="other">%1$d responses pending</item>
-    </plurals>
     <string name="calendar_response_pending">Response pending</string>
     <string name="calendar_response_accepted">You are attending</string>
     <string name="calendar_response_declined">You declined</string>
     <string name="calendar_empty_title">No events yet</string>
     <string name="calendar_empty_description">Once a host creates an event, you can accept or decline here.</string>
-    <string name="calendar_load_error">Events could not be loaded.</string>
     <string name="calendar_loading">Loading events …</string>
     <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
     <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>

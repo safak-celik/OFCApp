@@ -76,7 +76,6 @@
     <string name="calendar_export_invalid_time">Diese Uhrzeit existiert in der aktuellen Zeitzone nicht. Der Termin kann nicht exportiert werden.</string>
     <string name="calendar_export_unavailable">Der Termin ist nicht mehr zum Export verfügbar.</string>
     <!-- App -->
-    <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Session wird geladen...</string>
 
     <!-- Navigation -->
@@ -98,43 +97,10 @@
     <string name="voting_end_when_all_voted">Alle abgestimmt</string>
 
     <!-- Login -->
-    <string name="login_title">Login</string>
-    <string name="login_user_label">Nutzer</string>
-    <string name="login_password_label">Kennwort (6 Zahlen)</string>
     <string name="login_password_show">Kennwort anzeigen</string>
     <string name="login_password_hide">Kennwort ausblenden</string>
-    <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
-    <string name="login_submit">Einloggen</string>
-    <string name="login_club_label">Mannschaft</string>
-    <string name="login_club_search_loading">Suche Mannschaften bei EA...</string>
-    <string name="login_register_team_not_found">Mannschaft nicht gefunden? Jetzt registrieren</string>
-    <string name="login_host_names_separator">oder</string>
-    <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
     <string name="login_welcome_title">Willkommen in der Clubs Rating App</string>
     <string name="login_welcome_personal_account">Persönliches Konto (Beta)</string>
-    <string name="register_team_title">Team registrieren</string>
-    <string name="register_team_step_team_title">Mannschaft auswählen</string>
-    <string name="register_team_description">Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.</string>
-    <string name="register_team_search_label">Mannschaft suchen</string>
-    <string name="register_team_players_loading">Lade Spielerliste...</string>
-    <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
-    <string name="register_team_hosts_label">Host-Nutzer</string>
-    <string name="register_team_hosts_description">Bestimme, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten sicher an alle Teamkollegen weiter.</string>
-    <string name="register_team_step_email_title">Registrierung abschließen</string>
-    <string name="register_team_email_description">Gib deine E-Mail-Adresse an. Du erhältst per E-Mail die Kennwörter für die Host-Nutzer und kannst dich anschließend mit diesen Daten einloggen.</string>
-    <string name="register_team_email_label">Deine E-Mail</string>
-    <string name="register_team_step_label">Schritt %1$d</string>
-    <string name="register_team_continue">Registrierung abschließen</string>
-    <string name="register_team_next">Weiter</string>
-    <string name="register_team_success_title">Registrierung erfolgreich</string>
-    <string name="register_team_open_email">E-Mail-App öffnen</string>
-    <string name="register_team_to_login">Zum Login</string>
-    <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
-    <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
-    <string name="register_team_missing_hint">Mannschaft nicht gefunden? Sende mir eine kurze Nachricht, damit ich die Suche prüfen kann.</string>
-    <string name="register_team_contact_missing">Mannschaft per E-Mail melden</string>
-    <string name="register_team_missing_email_subject">Mannschaft nicht gefunden</string>
-    <string name="register_team_missing_email_body">Hallo,\n\nich kann meine Mannschaft in der Registrierung nicht finden.\n\nGesuchte Mannschaft: %1$s</string>
     <string name="register_team_back">Zurück</string>
 
     <!-- Home -->
@@ -230,8 +196,6 @@
 
     <!-- Club Stats -->
     <string name="club_stats_loading">Lade offizielle Pro-Club-Statistiken...</string>
-    <string name="club_stats_unavailable_title">Live-Statistiken aktuell nicht verfügbar.</string>
-    <string name="club_stats_unavailable_desc">Die EA-Daten konnten nicht geladen werden. Prüfe deine Verbindung oder versuche es gleich noch einmal.</string>
     <string name="club_stats_stat_matches">Spiele</string>
     <string name="club_stats_stat_rank">Top Platzierung </string>
     <string name="club_stats_current_division">Aktuelle Liga</string>
@@ -342,12 +306,9 @@
     <string name="club_search_favorites_error_desc">Favoriten konnten nicht geladen oder gespeichert werden. Versuche es erneut.</string>
     <string name="club_search_intro_title">Mannschaften entdecken</string>
     <string name="club_search_intro_desc">Suche nach einem Team und entdecke seine Statistiken. Markiere bis zu fünf Mannschaften als Favoriten oder öffne sie aus deinem Verlauf.</string>
-    <string name="club_search_error_desc">Die EA-Suche ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="club_search_history_error">Verlauf nicht verfügbar</string>
     <string name="club_stats_cached_data_notice">EA-Daten konnten nicht aktualisiert werden. Gespeicherter Stand vom %1$s.</string>
     <string name="club_search_history_error_desc">Der lokale Verlauf konnte nicht geladen oder gespeichert werden. Versuche es erneut oder lösche den Verlauf.</string>
-    <string name="club_search_error">Mannschaftssuche aktuell nicht verfügbar.</string>
-    <string name="club_stats_results_unavailable">Ergebnisse nicht verfügbar</string>
     <string name="club_stats_players_unavailable">Spielerstatistiken konnten nicht geladen werden. Zum erneuten Laden nach unten ziehen.</string>
 
     <!-- LineUp -->
@@ -387,7 +348,6 @@
     <string name="lineup_filter_one_striker">1 Stürmer</string>
     <string name="lineup_filter_strikers">%1$d Stürmer</string>
     <string name="lineup_share">Aufstellung als Bild teilen</string>
-    <string name="lineup_share_button">Teilen</string>
     <string name="lineup_share_failed">Aufstellung konnte nicht geteilt werden.</string>
     <string name="lineup_public_toggle">Aufstellung für andere Teams sichtbar</string>
     <string name="lineup_public_hint">Andere Teams können deine gespeicherte Aufstellung bei der Teamsuche sehen.</string>
@@ -443,17 +403,10 @@
     <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
     <string name="player_ratings_invalid_info_message">Ausgegraute Balken zeigen Stimmen, die nicht in die Durchschnittswertung einbezogen werden.</string>
 
-    <!-- Login / Host Security -->
-    <string name="login_host_password_gate_title">Passwort-Übersicht</string>
-    <string name="host_password_player_count">%1$d Spieler</string>
-    <string name="host_password_copy_copied">Kopiert</string>
-    <string name="host_password_copy_action">Passwort kopieren</string>
-
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_privacy">Datenschutz</string>
     <string name="settings_section_appearance">Darstellung</string>
-    <string name="settings_section_team">Teamverwaltung</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>
@@ -487,7 +440,6 @@
     <string name="settings_theme_color_mode_cyber_description">Leuchtend, kontrastreich und futuristisch.</string>
     <string name="settings_theme_color_mode_stealth_description">Dunkel, reduziert und besonders dezent.</string>
     <string name="settings_theme_color_mode_crimson_description">Kraftvoll, intensiv und dynamisch.</string>
-    <string name="settings_password_search_user">Spieler suchen</string>
     <string name="settings_app_version">App-Version: %1$s</string>
 
     <!-- Accessibility -->
@@ -565,16 +517,11 @@
     <string name="calendar_upcoming_title">Anstehende Events</string>
     <string name="calendar_declined_title">Abgesagte Events</string>
     <string name="calendar_event_details">Event-Details öffnen</string>
-    <plurals name="calendar_pending_count">
-        <item quantity="one">%1$d Antwort ausstehend</item>
-        <item quantity="other">%1$d Antworten ausstehend</item>
-    </plurals>
     <string name="calendar_response_pending">Antwort ausstehend</string>
     <string name="calendar_response_accepted">Du hast zugesagt</string>
     <string name="calendar_response_declined">Du hast abgesagt</string>
     <string name="calendar_empty_title">Noch keine Termine</string>
     <string name="calendar_empty_description">Sobald ein Host ein Event erstellt, kannst du hier zu- oder absagen.</string>
-    <string name="calendar_load_error">Termine konnten nicht geladen werden.</string>
     <string name="calendar_loading">Termine werden geladen …</string>
     <string name="calendar_notification_team_unavailable">Die Mannschaft konnte nicht geöffnet werden. Prüfe deine Mitgliedschaft und Internetverbindung.</string>
     <string name="calendar_notification_event_unavailable">Der Termin ist nicht verfügbar oder konnte nicht geladen werden.</string>

@@ -1,11 +1,5 @@
 package com.example.clubsrating.feature.clubstats.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerStats
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
 
@@ -51,13 +45,6 @@ fun String.toMatchResult(): MatchResult {
         own < opp -> MatchResult.LOSS
         else -> MatchResult.DRAW
     }
-}
-
-@Composable
-fun MatchResult.resultIcon(): ImageVector = when (this) {
-    MatchResult.WIN -> Icons.Default.Check
-    MatchResult.LOSS -> Icons.Default.Close
-    MatchResult.DRAW, MatchResult.UNKNOWN -> Icons.Default.Remove
 }
 
 /**
