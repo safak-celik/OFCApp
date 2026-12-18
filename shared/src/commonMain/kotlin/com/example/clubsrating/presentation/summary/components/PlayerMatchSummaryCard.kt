@@ -213,7 +213,7 @@ private fun ExcludedVotes(
                 onClickLabel = stringResource(Res.string.player_ratings_invalid_info_title),
                 onClick = onInfoClick,
             )
-            .padding( DimensionsImplementation.spacing.spacingXS),
+            .padding(DimensionsImplementation.spacing.spacingXS),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
