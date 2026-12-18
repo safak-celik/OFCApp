@@ -427,14 +427,13 @@
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
     <string name="player_ratings_max_rating">/ 10</string>
-    <string name="player_ratings_excluded_votes">Sayılmayan</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d oy</item>
         <item quantity="other">%1$d oy</item>
     </plurals>
     <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>
     <string name="player_ratings_invalid_info_title">Gri değerlendirmeler hakkında</string>
-    <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>
+    <string name="player_ratings_invalid_info_message">Gri çubuklar, ortalama hesabına dahil edilmeyen oyları gösterir.</string>
 
     <!-- Login / Host Security -->
     <string name="login_host_password_gate_title">Şifre özetini</string>
@@ -836,4 +835,9 @@
     <string name="a11y_loading">Yükleniyor</string>
     <string name="a11y_refresh">Yenile</string>
     <string name="a11y_chart_summary">%1$s. Değer sayısı: %2$d, ilk %3$s, son %4$s, en düşük %5$s, en yüksek %6$s</string>
+    <plurals name="player_ratings_histogram_slot">
+        <item quantity="one">Değerlendirme %1$d: %2$d oy</item>
+        <item quantity="other">Değerlendirme %1$d: %2$d oy</item>
+    </plurals>
+    <string name="player_ratings_histogram_excluded_part">, bunların %1$d tanesi sayılmadı</string>
 </resources>

@@ -427,14 +427,13 @@
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
     <string name="player_ratings_max_rating">/ 10</string>
-    <string name="player_ratings_excluded_votes">Not counted</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d vote</item>
         <item quantity="other">%1$d votes</item>
     </plurals>
     <string name="player_ratings_no_poll_values">No poll values available.</string>
     <string name="player_ratings_invalid_info_title">Note on greyed-out ratings</string>
-    <string name="player_ratings_invalid_info_message">Greyed-out rating values are not included in the average score.</string>
+    <string name="player_ratings_invalid_info_message">Greyed-out bars show votes that are not included in the average score.</string>
 
     <!-- Login / Host Security -->
     <string name="login_host_password_gate_title">Password Overview</string>
@@ -871,4 +870,9 @@
     <string name="a11y_loading">Loading</string>
     <string name="a11y_refresh">Refresh</string>
     <string name="a11y_chart_summary">%1$s. Values: %2$d, first %3$s, last %4$s, lowest %5$s, highest %6$s</string>
+    <plurals name="player_ratings_histogram_slot">
+        <item quantity="one">Rating %1$d: %2$d vote</item>
+        <item quantity="other">Rating %1$d: %2$d votes</item>
+    </plurals>
+    <string name="player_ratings_histogram_excluded_part">, %1$d of them not counted</string>
 </resources>
