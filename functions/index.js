@@ -2,6 +2,7 @@ const admin = require("firebase-admin");
 const { onDocumentDeleted, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2/options");
 const { logger } = require("firebase-functions");
 const teamRegistry = require("./team-registry");
 const pollResults = require("./poll-results");
@@ -11,6 +12,10 @@ const { buildTeamEventNotification } = require("./team-event-notification");
 if (!admin.apps.length) {
   admin.initializeApp();
 }
+
+// Cost cap for every function (the test API below sets its own, lower one): a flood of calls cannot start more than this
+// many instances of one function, so a bill cannot grow without limit. The team sizes of this app stay far below it.
+setGlobalOptions({ maxInstances: 10 });
 
 function normalizeTopic(clubId) {
   const normalizedClubId = String(clubId || "")
