@@ -418,6 +418,7 @@
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
     <string name="player_ratings_max_rating">/ 10</string>
+    <string name="player_ratings_excluded_votes">Not counted</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d vote</item>
         <item quantity="other">%1$d votes</item>

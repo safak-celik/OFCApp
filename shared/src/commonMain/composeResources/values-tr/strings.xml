@@ -418,6 +418,7 @@
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
     <string name="player_ratings_max_rating">/ 10</string>
+    <string name="player_ratings_excluded_votes">Sayılmayan</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d oy</item>
         <item quantity="other">%1$d oy</item>

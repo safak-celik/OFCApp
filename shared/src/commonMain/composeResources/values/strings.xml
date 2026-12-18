@@ -426,6 +426,7 @@
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
     <string name="player_ratings_max_rating">/ 10</string>
+    <string name="player_ratings_excluded_votes">Nicht gewertet</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d Stimme</item>
         <item quantity="other">%1$d Stimmen</item>
