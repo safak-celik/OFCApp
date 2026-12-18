@@ -826,4 +826,7 @@
     <string name="lineup_editor_title">Kadroyu düzenle</string>
     <string name="lineup_editor_filled">%2$d pozisyondan %1$d dolu</string>
     <string name="lineup_player_done">Bitti</string>
+    <string name="a11y_trend_up">Eğilim yükseliyor</string>
+    <string name="a11y_trend_flat">Eğilim sabit</string>
+    <string name="a11y_trend_down">Eğilim düşüyor</string>
 </resources>

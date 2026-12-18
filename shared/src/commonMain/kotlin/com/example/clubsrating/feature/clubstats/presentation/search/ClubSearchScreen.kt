@@ -607,7 +607,6 @@ private fun ClubSearchResultCard(
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onClick)
                         .padding(
                             start = DimensionsImplementation.spacing.spacingS,
                             top = DimensionsImplementation.spacing.spacingXS,

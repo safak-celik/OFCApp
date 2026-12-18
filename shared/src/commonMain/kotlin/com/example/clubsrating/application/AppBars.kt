@@ -104,6 +104,7 @@ import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdActi
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdEvent
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.presentation.summary.details.PlayerTrendDirection
+import com.example.clubsrating.presentation.summary.details.descriptionRes
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -304,7 +305,7 @@ internal fun AppTopBarContent(
                                     PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
                                     else -> Icons.AutoMirrored.Filled.TrendingFlat
                                 },
-                                contentDescription = null,
+                                contentDescription = playerDetailTopBarTrendUi?.trend?.let { stringResource(it.descriptionRes()) },
                                 tint = iconColor,
                                 modifier =
                                 Modifier

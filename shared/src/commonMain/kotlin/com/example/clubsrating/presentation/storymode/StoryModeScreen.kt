@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -113,6 +114,7 @@ internal fun StoryModeScreen(
                             .clickable(
                                 enabled = pagerState.settledPage > 0,
                                 onClickLabel = previousPageLabel,
+                                role = Role.Button,
                                 interactionSource = null,
                                 indication = null,
                             ) {
@@ -129,6 +131,7 @@ internal fun StoryModeScreen(
                             .clickable(
                                 enabled = pagerState.settledPage < pageCount - 1,
                                 onClickLabel = nextPageLabel,
+                                role = Role.Button,
                                 interactionSource = null,
                                 indication = null,
                             ) {

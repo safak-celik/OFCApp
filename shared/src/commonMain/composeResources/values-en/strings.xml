@@ -861,4 +861,7 @@
     <string name="lineup_editor_title">Edit lineup</string>
     <string name="lineup_editor_filled">%1$d of %2$d positions filled</string>
     <string name="lineup_player_done">Done</string>
+    <string name="a11y_trend_up">Trend rising</string>
+    <string name="a11y_trend_flat">Trend steady</string>
+    <string name="a11y_trend_down">Trend falling</string>
 </resources>

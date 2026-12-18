@@ -129,6 +129,7 @@ import com.example.clubsrating.presentation.lineup.LineupViewModel
 import com.example.clubsrating.presentation.lineup.LineupViewState
 import com.example.clubsrating.presentation.lineup.previewLineupState
 import com.example.clubsrating.presentation.summary.details.PlayerTrendDirection
+import com.example.clubsrating.presentation.summary.details.descriptionRes
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -737,7 +738,7 @@ private fun PlayerRatingTrendRow(trendUi: PlayerDetailTopBarTrendUi) {
                 PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
                 else -> Icons.AutoMirrored.Filled.TrendingFlat
             },
-            contentDescription = null,
+            contentDescription = trendUi.trend?.let { stringResource(it.descriptionRes()) },
             tint = iconColor,
             modifier = Modifier
                 .size(20.dp)

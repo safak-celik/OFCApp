@@ -873,4 +873,7 @@
     <string name="lineup_editor_title">Aufstellung bearbeiten</string>
     <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
     <string name="lineup_player_done">Fertig</string>
+    <string name="a11y_trend_up">Trend steigend</string>
+    <string name="a11y_trend_flat">Trend gleichbleibend</string>
+    <string name="a11y_trend_down">Trend fallend</string>
 </resources>
