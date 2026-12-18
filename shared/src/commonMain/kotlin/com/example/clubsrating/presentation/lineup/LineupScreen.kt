@@ -295,7 +295,7 @@ internal fun FootballField(
         )
 
         val itemWidth = FIELD_ITEM_WIDTH
-        val itemHeight = FIELD_ITEM_HEIGHT
+        val markerCenterOffset = FIELD_MARKER_CENTER_OFFSET
         val formationPositions = remember(state.selectedFormation) { state.formationPositions }
         formationPositions.forEach { fieldPosition ->
             val assignedPlayer = state.fieldPositions[fieldPosition.positionId]
@@ -309,9 +309,9 @@ internal fun FootballField(
                     .offset {
                         IntOffset(
                             x = (constraints.maxWidth * fieldPosition.x - itemWidth.toPx() / 2f).roundToInt(),
-                            y = (constraints.maxHeight * fieldPosition.y - itemHeight.toPx() / 2f).roundToInt(),
+                            y = (constraints.maxHeight * fieldPosition.y - markerCenterOffset.toPx()).roundToInt(),
                         )
-                    }.size(itemWidth, itemHeight),
+                    }.size(itemWidth, FIELD_ITEM_HEIGHT),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -426,7 +426,8 @@ private fun FieldPositionItem(
                 },
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS, Alignment.CenterVertically),
+        // Top aligned: the marker keeps its place when the name wraps to a second line.
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS, Alignment.Top),
     ) {
         Box(
             modifier = Modifier
@@ -466,15 +467,7 @@ private fun FieldPositionItem(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .then(
-                    if (isAssigned) {
-                        Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(10.dp))
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(horizontal = DimensionsImplementation.spacing.spacing2XS, vertical = DimensionsImplementation.spacing.spacing4XS),
+            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing2XS, vertical = DimensionsImplementation.spacing.spacing4XS),
         )
     }
 }
@@ -485,7 +478,10 @@ private val MARKER_SIZE = 44.dp
 private val FIELD_ITEM_WIDTH = 72.dp
 
 // Room for the marker and a name on two lines.
-private val FIELD_ITEM_HEIGHT = 84.dp
+private val FIELD_ITEM_HEIGHT = 92.dp
+
+// Distance from the top of an item to the centre of its marker that keeps a one-line name centred on the formation spot.
+private val FIELD_MARKER_CENTER_OFFSET = 35.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
