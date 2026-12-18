@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
@@ -44,7 +45,8 @@ fun Modifier.conditionallyClickable(
     role: Role? = null,
     onClick: () -> Unit,
 ) = if (enabled) {
-    focusProperties { canFocus = focusable }
+    // Only ever switch focus off: a parent (for example a hidden screen behind an overlay) may already have done so.
+    focusProperties { if (!focusable) canFocus = false }
         .clickable(
             interactionSource = interactionSource,
             indication = indication,
@@ -157,6 +159,7 @@ internal fun BasicButton(
     val buttonModifier = modifier
         .scale(scale)
         .clip(shape)
+        .focusRing(shape)
         .conditionallyClickable(
             interactionSource = interactionSource,
             indication = ripple(color = contentColor.copy(alpha = 0.2f)),

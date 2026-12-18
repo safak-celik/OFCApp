@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -201,7 +202,7 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
             val errorSheet = remember { AppErrorSheetController() }
             CompositionLocalProvider(LocalAppErrorSheet provides errorSheet) {
                 // Screen readers must not reach the app behind the maintenance message.
-                Box(modifier = if (appConfigState.isAppActive) Modifier else Modifier.clearAndSetSemantics {}) {
+                Box(modifier = if (appConfigState.isAppActive) Modifier else Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
                     AppMainContent(
                         signInProviders = signInProviders,
                         settingsScreenViewModel = settingsScreenViewModel,
@@ -698,8 +699,12 @@ private fun MainTabs(
     CompositionLocalProvider(LocalTourTargets provides tourTargets, LocalFullScreenController provides fullScreen) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
-                // Screen readers must not reach the app below the tour either.
-                modifier = if (tourStep != null || fullScreen.isVisible) Modifier.clearAndSetSemantics {} else Modifier,
+                // Neither screen readers nor the Tab key may reach the app below the tour or the full-screen view.
+                modifier = if (tourStep != null || fullScreen.isVisible) {
+                    Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+                } else {
+                    Modifier
+                },
                 containerColor = appBackgroundColor,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {

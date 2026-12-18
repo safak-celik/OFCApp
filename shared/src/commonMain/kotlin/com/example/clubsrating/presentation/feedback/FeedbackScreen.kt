@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -65,6 +66,7 @@ import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -283,6 +285,7 @@ private fun FeedbackRatingQuestion(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
+                            .focusRing(RoundedCornerShape(12.dp))
                             .selectable(
                                 selected = rating == selectedRating,
                                 interactionSource = interactionSource,

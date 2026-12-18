@@ -97,6 +97,7 @@ import com.example.clubsrating.components.EndVotingKind
 import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -644,6 +645,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
             .weight(1f)
             .fillMaxHeight()
             .tourTarget(tab.tourTarget)
+            .focusRing(RoundedCornerShape(16.dp))
             .selectable(
                 selected = selected,
                 role = Role.Tab,
