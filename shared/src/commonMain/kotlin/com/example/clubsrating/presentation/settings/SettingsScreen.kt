@@ -29,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -49,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.account_delete_title
 import clubsrating.composeapp.generated.resources.common_logout
 import clubsrating.composeapp.generated.resources.host_tour_settings_description
 import clubsrating.composeapp.generated.resources.host_tour_settings_title
@@ -57,6 +55,9 @@ import clubsrating.composeapp.generated.resources.player_tour_entry_description
 import clubsrating.composeapp.generated.resources.player_tour_entry_title
 import clubsrating.composeapp.generated.resources.privacy_policy_description
 import clubsrating.composeapp.generated.resources.privacy_policy_title
+import clubsrating.composeapp.generated.resources.settings_account_management_description
+import clubsrating.composeapp.generated.resources.settings_account_management_title
+import clubsrating.composeapp.generated.resources.settings_account_signed_in_as
 import clubsrating.composeapp.generated.resources.settings_analytics_description
 import clubsrating.composeapp.generated.resources.settings_analytics_title
 import clubsrating.composeapp.generated.resources.settings_app_version
@@ -64,10 +65,10 @@ import clubsrating.composeapp.generated.resources.settings_experimental_descript
 import clubsrating.composeapp.generated.resources.settings_experimental_title
 import clubsrating.composeapp.generated.resources.settings_feedback_description
 import clubsrating.composeapp.generated.resources.settings_feedback_title
+import clubsrating.composeapp.generated.resources.settings_section_account
 import clubsrating.composeapp.generated.resources.settings_section_appearance
 import clubsrating.composeapp.generated.resources.settings_section_help
 import clubsrating.composeapp.generated.resources.settings_section_privacy
-import clubsrating.composeapp.generated.resources.settings_switch_team
 import clubsrating.composeapp.generated.resources.settings_theme_card_description
 import clubsrating.composeapp.generated.resources.settings_theme_card_title
 import clubsrating.composeapp.generated.resources.settings_theme_color_card_description
@@ -110,7 +111,6 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.SettingsAnalyticsEvent
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
-import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -142,7 +142,7 @@ fun SettingsScreen(
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
-    onDeleteAccount: (() -> Unit)? = null,
+    account: AccountSettings? = null,
     teamSettings: TeamSettings? = null,
 ) {
     TrackScreenView(AnalyticsScreen.SETTINGS)
@@ -184,7 +184,7 @@ fun SettingsScreen(
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
             onLogout()
         },
-        onDeleteAccount = onDeleteAccount,
+        account = account,
         teamSettings = teamSettings,
     )
 }
@@ -200,7 +200,7 @@ private fun SettingsScreenContent(
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
-    onDeleteAccount: (() -> Unit)? = null,
+    account: AccountSettings? = null,
     teamSettings: TeamSettings? = null,
     appVersionName: String,
     onConsentSheetOpened: () -> Unit = {},
@@ -218,6 +218,7 @@ private fun SettingsScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
+        if (account != null) accountItems(account)
         if (teamSettings != null) teamSettingsItems(teamSettings)
 
         item {
@@ -294,20 +295,14 @@ private fun SettingsScreenContent(
             )
         }
 
-        item {
-            SecondaryButton(
-                // Personal accounts leave the team context and return to their team overview.
-                text = stringResource(if (LoginSessionStore.personalSession != null) Res.string.settings_switch_team else Res.string.common_logout),
-                onClick = onLogout,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        if (onDeleteAccount != null) {
+        // Without a personal account (legacy team login) there is no account section; the button ends the team login.
+        if (account == null) {
             item {
-                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth().focusRing(CircleShape)) {
-                    Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
-                }
+                SecondaryButton(
+                    text = stringResource(Res.string.common_logout),
+                    onClick = onLogout,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -334,6 +329,18 @@ private fun SettingsScreenContent(
                 showAnalyticsConsentSheet = false
                 onAnalyticsChanged(false)
             },
+        )
+    }
+}
+
+private fun LazyListScope.accountItems(account: AccountSettings) {
+    item { SettingsSectionHeader(stringResource(Res.string.settings_section_account)) }
+    item {
+        ActionCard(
+            title = stringResource(Res.string.settings_account_management_title),
+            description = account.email?.let { stringResource(Res.string.settings_account_signed_in_as, it) }
+                ?: stringResource(Res.string.settings_account_management_description),
+            onClick = account.onOpen,
         )
     }
 }
@@ -396,7 +403,7 @@ private fun LazyListScope.tourItems(team: TeamSettings) {
 }
 
 @Composable
-private fun SettingsSectionHeader(title: String) {
+internal fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
         modifier = Modifier
@@ -741,7 +748,7 @@ private fun ProfileToggleItem(
 }
 
 @Composable
-private fun ActionCard(
+internal fun ActionCard(
     title: String,
     description: String,
     onClick: () -> Unit,
@@ -794,6 +801,7 @@ private fun SettingsScreenHostPreview() {
             onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
+            account = AccountSettings(email = "spieler@example.com", onOpen = {}),
             appVersionName = "1.0.0",
         )
     }

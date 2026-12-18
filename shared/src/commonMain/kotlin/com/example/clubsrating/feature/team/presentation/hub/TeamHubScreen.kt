@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.common_retry
-import clubsrating.composeapp.generated.resources.team_hub_active
 import clubsrating.composeapp.generated.resources.team_hub_blocked
 import clubsrating.composeapp.generated.resources.team_hub_description
 import clubsrating.composeapp.generated.resources.team_hub_details
@@ -126,7 +125,6 @@ internal fun TeamHubScreen(
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
         state.teams.forEach { team ->
-            val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().focusRing(
@@ -139,13 +137,12 @@ internal fun TeamHubScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(team.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (isActive) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = stringResource(Res.string.team_hub_active),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                        // Marks the card as tappable: it opens the team.
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     Text(
                         text = stringResource(
@@ -155,13 +152,6 @@ internal fun TeamHubScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (isActive) {
-                        Text(
-                            text = stringResource(Res.string.team_hub_active),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
                     SecondaryButton(
                         text = stringResource(Res.string.team_hub_details),
                         onClick = { onOpenDetails(team) },

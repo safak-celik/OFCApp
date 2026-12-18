@@ -74,6 +74,9 @@ data object ProfileRoute : AppRoute
 data object ExperimentalSettingsRoute : AppRoute
 
 @Serializable
+data object AccountManagementRoute : AppRoute
+
+@Serializable
 data object FeedbackRoute : AppRoute
 
 @Serializable
@@ -110,6 +113,7 @@ internal val appNav3SerializersModule =
             subclass(ClubDetailsRoute::class, ClubDetailsRoute.serializer())
             subclass(ProfileRoute::class, ProfileRoute.serializer())
             subclass(ExperimentalSettingsRoute::class, ExperimentalSettingsRoute.serializer())
+            subclass(AccountManagementRoute::class, AccountManagementRoute.serializer())
             subclass(FeedbackRoute::class, FeedbackRoute.serializer())
             subclass(VotingClosedRoute::class, VotingClosedRoute.serializer())
             subclass(TeamMembersRoute::class, TeamMembersRoute.serializer())

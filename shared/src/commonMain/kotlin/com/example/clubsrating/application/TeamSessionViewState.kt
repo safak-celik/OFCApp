@@ -14,11 +14,17 @@ data class TeamSessionViewState(
     val switcher: TeamSwitcherState = TeamSwitcherState(),
 ) : BaseViewState
 
-/** Team picker in the home top bar; teams are loaded when the menu opens. */
+/** Team picker in the home top bar. The teams are loaded when a team is entered; the picker only shows for two or more teams. */
 data class TeamSwitcherState(
     val teams: List<TeamChoice> = emptyList(),
     val isLoading: Boolean = false,
     val isSwitching: Boolean = false,
     val hasError: Boolean = false,
     val switchFailure: ActionFailure? = null,
-)
+) {
+    val hasChoice: Boolean get() = teams.size >= MIN_TEAMS_FOR_PICKER
+
+    private companion object {
+        const val MIN_TEAMS_FOR_PICKER = 2
+    }
+}

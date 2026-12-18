@@ -165,6 +165,41 @@ class AuthFlowTest {
     }
 
     @Test
+    fun signingOutFromTheSettingsStartsOverOnTheWelcomeScreen() {
+        val flow = AuthFlow()
+        flow.onStoredAccount(isVerified = true)
+        flow.requestAccountScreen()
+        flow.onSignedOut()
+
+        assertEquals(AuthEntryScreen.WELCOME, flow.screen)
+        flow.onStoredAccount(isVerified = true)
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+    }
+
+    @Test
+    fun theAccountScreenRequestedFromTheSettingsOpensOnceInsteadOfTheTeamOverview() {
+        val flow = AuthFlow()
+        flow.requestAccountScreen()
+        flow.onStoredAccount(isVerified = true)
+        assertEquals(AuthEntryScreen.ACCOUNT, flow.screen)
+
+        flow.openTeams()
+        flow.onStoredAccount(isVerified = true)
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+    }
+
+    @Test
+    fun joiningATeamFromTheSettingsOpensTheCodeEntryAndBackLeadsToTheTeamOverview() {
+        val flow = AuthFlow()
+        flow.openRedeemFromHub()
+        flow.onStoredAccount(isVerified = true)
+        assertEquals(AuthEntryScreen.REDEEM_INVITATION, flow.screen)
+
+        flow.back()
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+    }
+
+    @Test
     fun invalidSessionReturnsToTheSignInAndIsExplainedOnce() {
         val flow = AuthFlow()
         flow.chooseJoinWithCode()

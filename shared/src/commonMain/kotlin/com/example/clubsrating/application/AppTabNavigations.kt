@@ -20,7 +20,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubCatalog
 import com.example.clubsrating.config.ClubDefinition
@@ -56,6 +55,9 @@ import com.example.clubsrating.presentation.lineup.LineupViewModel
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.clubsrating.presentation.settings.AccountManagement
+import com.example.clubsrating.presentation.settings.AccountManagementScreen
+import com.example.clubsrating.presentation.settings.AccountSettings
 import com.example.clubsrating.presentation.settings.ExperimentalSettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreenEvent
@@ -87,7 +89,7 @@ fun HomeTabNavigation(
     settingsScreenViewModel: SettingsScreenViewModel,
     privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
-    onDeleteAccount: () -> Unit,
+    account: AccountManagement?,
     rootPadding: PaddingValues,
     pendingCalendarEventCount: Int,
     upcomingCalendarEvents: List<CalendarEventUiModel>,
@@ -268,9 +270,11 @@ fun HomeTabNavigation(
                         null
                     },
                     onLogout = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
-                    // Deleting an account is only possible for personal accounts.
-                    onDeleteAccount = if (LoginSessionStore.personalSession != null) onDeleteAccount else null,
+                    account = account?.let { AccountSettings(email = it.email, onOpen = { backStack.add(AccountManagementRoute) }) },
                 )
+            }
+            entry<AccountManagementRoute> {
+                if (account != null) AccountManagementScreen(account)
             }
             entry<ExperimentalSettingsRoute> {
                 ExperimentalSettingsScreen(
