@@ -49,16 +49,6 @@ class EndPollUseCase(private val repository: PollRepository) {
     }
 }
 
-class ResetAllRatingsAsHostUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Unit> {
-        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
-        if (!isHost) {
-            return Result.failure(IllegalArgumentException("Nur der Host darf alle Bewertungen löschen."))
-        }
-        return repository.resetAllRatingsAsHost()
-    }
-}
-
 class HasUserVotedUseCase(private val repository: PollRepository) {
     suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
 }

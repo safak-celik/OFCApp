@@ -20,7 +20,6 @@ internal object UnusedPollRepository : PollRepository {
 
     override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = unused()
     override suspend fun endPoll(): Result<Unit> = unused()
-    override suspend fun resetAllRatingsAsHost(): Result<Unit> = unused()
     override suspend fun hasUserVoted(): Result<Boolean> = unused()
     override suspend fun isCurrentUserHost(): Result<Boolean> = unused()
     override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")

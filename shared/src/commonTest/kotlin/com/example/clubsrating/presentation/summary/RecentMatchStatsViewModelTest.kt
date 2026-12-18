@@ -477,8 +477,6 @@ private class FakePollRepository : PollRepository {
 
     override suspend fun endPoll(): Result<Unit> = error("Not used")
 
-    override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("Not used")
-
     override suspend fun hasUserVoted(): Result<Boolean> = error("Not used")
 
     override suspend fun isCurrentUserHost(): Result<Boolean> = error("Not used")

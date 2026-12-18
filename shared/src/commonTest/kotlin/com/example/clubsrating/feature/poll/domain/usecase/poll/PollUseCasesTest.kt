@@ -39,16 +39,12 @@ class PollUseCasesTest {
 
         assertTrue(SubmitRatingsUseCase(repository)(emptyMap()).isFailure)
         assertTrue(EndPollUseCase(repository)().isFailure)
-        assertTrue(ResetAllRatingsAsHostUseCase(repository)().isFailure)
         assertEquals(0, repository.submitCalls)
         assertEquals(0, repository.endCalls)
-        assertEquals(0, repository.resetCalls)
 
         repository.isHost = true
         assertTrue(EndPollUseCase(repository)().isSuccess)
-        assertTrue(ResetAllRatingsAsHostUseCase(repository)().isSuccess)
         assertEquals(1, repository.endCalls)
-        assertEquals(1, repository.resetCalls)
     }
 
     @Test
@@ -66,7 +62,6 @@ class PollUseCasesTest {
         var startCalls = 0
         var submitCalls = 0
         var endCalls = 0
-        var resetCalls = 0
         var loadRatingsCalled = false
         var selectedParticipants = emptyList<String>()
         var loadedPlayerName: String? = null
@@ -87,11 +82,6 @@ class PollUseCasesTest {
 
         override suspend fun endPoll(): Result<Unit> {
             endCalls++
-            return Result.success(Unit)
-        }
-
-        override suspend fun resetAllRatingsAsHost(): Result<Unit> {
-            resetCalls++
             return Result.success(Unit)
         }
 
