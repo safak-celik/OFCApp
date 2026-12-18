@@ -417,6 +417,11 @@
     <string name="player_ratings_chart_point_date">Tarih: %1$s</string>
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
+    <string name="player_ratings_max_rating">/ 10</string>
+    <plurals name="player_ratings_vote_count">
+        <item quantity="one">%1$d oy</item>
+        <item quantity="other">%1$d oy</item>
+    </plurals>
     <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>
     <string name="player_ratings_invalid_info_title">Gri değerlendirmeler hakkında</string>
     <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>

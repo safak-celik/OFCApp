@@ -417,6 +417,11 @@
     <string name="player_ratings_chart_point_date">Date: %1$s</string>
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
+    <string name="player_ratings_max_rating">/ 10</string>
+    <plurals name="player_ratings_vote_count">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
     <string name="player_ratings_no_poll_values">No poll values available.</string>
     <string name="player_ratings_invalid_info_title">Note on greyed-out ratings</string>
     <string name="player_ratings_invalid_info_message">Greyed-out rating values are not included in the average score.</string>
