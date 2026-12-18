@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +26,9 @@ import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacer2XS
+import com.example.clubsrating.utils.LocalLiquidGlassEnabled
+import com.example.clubsrating.utils.preview.AppPreview
+import com.example.clubsrating.utils.preview.ComponentPreviews
 
 /** One compact entry of a [SettingsGroup]: a title, an optional short subtitle and a chevron. */
 internal class SettingsRowItem(
@@ -60,8 +64,7 @@ private fun SettingsRow(row: SettingsRowItem) {
             .fillMaxWidth()
             .focusRing(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button) { row.onClick() }
-            .defaultMinSize(minHeight = 56.dp)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -88,3 +91,37 @@ private fun SettingsRow(row: SettingsRowItem) {
         )
     }
 }
+
+@ComponentPreviews
+@Composable
+private fun SettingsGroupPreview() {
+    AppPreview { SettingsGroup(previewRows()) }
+}
+
+@ComponentPreviews
+@Composable
+private fun SettingsGroupGlassPreview() {
+    AppPreview {
+        CompositionLocalProvider(LocalLiquidGlassEnabled provides true) { SettingsGroup(previewRows()) }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun SettingsGroupSingleRowPreview() {
+    AppPreview {
+        SettingsGroup(
+            listOf(
+                SettingsRowItem(title = "Mannschaft löschen", subtitle = "Löscht die Mannschaft endgültig.", onClick = {
+                }, titleColor = MaterialTheme.colorScheme.error),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun previewRows() = listOf(
+    SettingsRowItem(title = "Kontoverwaltung", subtitle = "Angemeldet als spieler@example.com", onClick = {}),
+    SettingsRowItem(title = "Mannschaft", subtitle = "Mitglieder, Einladungen und Mannschaft verlassen.", onClick = {}),
+    SettingsRowItem(title = "Darstellung", onClick = {}),
+)
