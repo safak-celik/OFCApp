@@ -467,7 +467,10 @@ private fun FieldPositionItem(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing2XS, vertical = DimensionsImplementation.spacing.spacing4XS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacing2XS,
+                vertical = DimensionsImplementation.spacing.spacing4XS,
+            ),
         )
     }
 }
