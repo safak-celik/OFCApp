@@ -285,7 +285,8 @@ internal fun FootballField(
                 .padding(DimensionsImplementation.spacing.spacingXS),
         )
 
-        val itemSize = 72.dp
+        val itemWidth = FIELD_ITEM_WIDTH
+        val itemHeight = FIELD_ITEM_HEIGHT
         val formationPositions = remember(state.selectedFormation) { state.formationPositions }
         formationPositions.forEach { fieldPosition ->
             val assignedPlayer = state.fieldPositions[fieldPosition.positionId]
@@ -298,10 +299,10 @@ internal fun FootballField(
                 Modifier
                     .offset {
                         IntOffset(
-                            x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
-                            y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
+                            x = (constraints.maxWidth * fieldPosition.x - itemWidth.toPx() / 2f).roundToInt(),
+                            y = (constraints.maxHeight * fieldPosition.y - itemHeight.toPx() / 2f).roundToInt(),
                         )
-                    }.size(itemSize),
+                    }.size(itemWidth, itemHeight),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -452,13 +453,13 @@ private fun FieldPositionItem(
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Medium,
             color = if (isAssigned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .then(
                     if (isAssigned) {
-                        Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), CircleShape)
+                        Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(10.dp))
                     } else {
                         Modifier
                     },
@@ -471,6 +472,10 @@ private fun FieldPositionItem(
 private const val SELECTION_GUARD_MILLIS = 350L
 private const val PITCH_STRIPES = 10
 private val MARKER_SIZE = 44.dp
+private val FIELD_ITEM_WIDTH = 72.dp
+
+// Room for the marker and a name on two lines.
+private val FIELD_ITEM_HEIGHT = 84.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
