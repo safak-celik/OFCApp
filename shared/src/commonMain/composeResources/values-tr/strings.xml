@@ -227,7 +227,6 @@
     <string name="club_stats_stat_matches">Maçlar</string>
     <string name="club_stats_stat_rank">Top rank</string>
     <string name="club_stats_current_division">Mevcut lig</string>
-    <string name="club_stats_current_season">Mevcut sezon</string>
     <string name="club_stats_best_division">Ulaşılan en yüksek lig</string>
     <string name="club_stats_best_playoff_division">En iyi playoff ligi</string>
     <string name="club_stats_division_elite">Elit</string>
@@ -240,6 +239,7 @@
     <string name="club_compare_recent_results_error">Son maçlar yüklenemedi.</string>
     <string name="club_stats_stat_goals_scored">Atılan gol</string>
     <string name="club_stats_stat_goals_conceded">Yenilen gol</string>
+    <string name="club_stats_stat_goal_difference">Averaj</string>
     <string name="club_stats_stat_goals_per_match">Maç başına gol</string>
     <string name="club_stats_stat_goals_conceded_per_match">Maç başına yenilen gol</string>
     <string name="club_stats_stat_unavailable">—</string>
