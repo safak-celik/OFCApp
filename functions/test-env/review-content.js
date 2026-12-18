@@ -72,6 +72,67 @@ function ratingRounds(names, now) {
   }).sort((a, b) => a.createdAt - b.createdAt);
 }
 
+
+/** Small deterministic random numbers, so the same call always gives the same rounds. */
+function randomSource(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Average rating of a player and how much it rises (positive) or falls over the whole period. */
+const PROFILES = [
+  { base: 7.8, trend: 0.4 }, { base: 8.4, trend: -0.6 }, { base: 7.0, trend: 0.8 }, { base: 6.2, trend: 1.2 },
+  { base: 7.6, trend: 2.0 }, { base: 8.9, trend: 0.2 }, { base: 5.6, trend: -1.0 }, { base: 7.1, trend: 0.0 },
+];
+// Mostly well attended rounds, a few with only a handful of votes.
+const VOTER_CHOICES = [12, 12, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 7, 7, 6, 5, 4, 3, 2];
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Many more rounds on top of ratingRounds, for long histories and many single votes per player. The last name never
+ * takes part, like in ratingRounds. Rounds lie between 3 and about 5 days times `rounds` back, anchored to the start
+ * of the UTC day of `now`, so running it again on the same day writes the same documents instead of new ones.
+ * Every voter rates every participant; each player has an average with a trend over time, noise and rare outliers.
+ *
+ * @returns rounds like ratingRounds, oldest first
+ */
+function extraRatingRounds(names, now, { rounds = 60, maxVoters = 12 } = {}) {
+  const random = randomSource(20261218);
+  const anchor = now - (now % DAY_MS);
+  const players = names.slice(0, -1);
+  const result = [];
+  for (let index = 0; index < rounds; index += 1) {
+    const progress = rounds === 1 ? 1 : 1 - index / (rounds - 1); // 0 = oldest, 1 = newest
+    const daysAgo = 3 + index * 5 + Math.floor(random() * 3);
+    const createdAt = anchor - daysAgo * DAY_MS + (18 + Math.floor(random() * 4)) * HOUR_MS + Math.floor(random() * 60) * 60 * 1000;
+    const voters = Math.min(maxVoters, VOTER_CHOICES[Math.floor(random() * VOTER_CHOICES.length)]);
+    const attending = players.filter(() => random() > 0.12);
+    // At least five players, so that every round has something to show.
+    for (const name of players) {
+      if (attending.length >= Math.min(5, players.length)) break;
+      if (!attending.includes(name)) attending.push(name);
+    }
+    const ratings = {};
+    for (const name of players.filter((player) => attending.includes(player))) {
+      const profile = PROFILES[players.indexOf(name) % PROFILES.length];
+      const mean = profile.base + profile.trend * (progress - 0.5);
+      ratings[name] = Array.from({ length: voters }, () => {
+        const noise = (random() + random() + random() - 1.5) * 2.6; // roughly bell shaped, about +-2.6
+        const outlier = random() < 0.06 ? (random() < 0.5 ? -4 : 3) : 0;
+        return Math.min(10, Math.max(1, Math.round(mean + noise + outlier)));
+      }).sort((a, b) => b - a);
+    }
+    result.push({ pollId: String(createdAt), createdAt, ratings, participants: Object.keys(ratings) });
+  }
+  return result.sort((a, b) => a.createdAt - b.createdAt);
+}
+
 /** Players of the day: several winners, one with more titles than the others, one very old title. */
 function potdRounds(names, now) {
   const winners = [[1, 5, 4], [3, 9, 6], [1, 16, 3], [5, 24, 5], [1, 40, 2], [0, 75, 4], [5, 130, 3]];
@@ -81,4 +142,4 @@ function potdRounds(names, now) {
   }).sort((a, b) => a.awardedAt - b.awardedAt);
 }
 
-module.exports = { ratingRounds, potdRounds, ratingsFor, DAY_MS };
+module.exports = { ratingRounds, extraRatingRounds, potdRounds, ratingsFor, DAY_MS };
