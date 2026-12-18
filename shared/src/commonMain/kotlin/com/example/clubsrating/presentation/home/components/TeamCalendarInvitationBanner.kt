@@ -1,5 +1,7 @@
 package com.example.clubsrating.presentation.home.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -59,6 +61,7 @@ internal fun TeamCalendarInvitationBanner(
         onAction = onJoin,
         onDismiss = onDismiss,
         shadowElevation = 0.dp,
+        icon = Icons.Outlined.CalendarMonth,
     )
 }
 

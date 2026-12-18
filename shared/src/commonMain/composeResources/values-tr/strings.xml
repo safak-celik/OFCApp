@@ -320,6 +320,7 @@
     <string name="club_compare_select">Karşılaştırmak için iki takim seç.</string>
     <string name="club_compare_start">Karşılaştır</string>
     <string name="club_compare_leading">Önde</string>
+    <string name="club_compare_categories_led">Öndeki kategori</string>
     <string name="club_compare_load_error">İstatistikler yüklenemedi.</string>
     <string name="club_compare_loading">İstatistikler yükleniyor…</string>
     <string name="club_search_favorites_info_open">Favoriler hakkında bilgi aç</string>
@@ -530,6 +531,7 @@
     <string name="calendar_empty_title">Henüz etkinlik yok</string>
     <string name="calendar_empty_description">Bir yönetici etkinlik oluşturduğunda buradan katılım durumunu bildirebilirsin.</string>
     <string name="calendar_load_error">Etkinlikler yüklenemedi.</string>
+    <string name="calendar_loading">Etkinlikler yükleniyor …</string>
     <string name="calendar_notification_team_unavailable">Takım açılamadı. Üyeliğini ve internet bağlantını kontrol et.</string>
     <string name="calendar_notification_event_unavailable">Etkinlik mevcut değil veya yüklenemedi.</string>
     <string name="calendar_invalid_date">Bugün ile altı ay sonrası arasında bir gün seç.</string>
