@@ -12,7 +12,6 @@ enum class PollAction {
     SUBMIT_RATINGS,
     OBSERVE_POLL,
     END_POLL,
-    RESET_RATINGS,
 }
 
 sealed interface PollActionState {

@@ -113,7 +113,6 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHos
 import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollResultsUseCase as DomainObservePollResultsUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUseCase as DomainSubmitRatingsUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
@@ -191,7 +190,6 @@ val appModule: Module =
         factory { DomainSubmitRatingsUseCase(get()) }
         factory { DomainObservePollStateUseCase(get()) }
         factory { DomainEndPollUseCase(get()) }
-        factory { DomainResetAllRatingsAsHostUseCase(get()) }
         factory { DomainHasUserVotedUseCase(get()) }
         factory { DomainIsCurrentUserHostUseCase(get()) }
         factory { DomainObservePollResultsUseCase(get()) }
@@ -271,7 +269,6 @@ val appModule: Module =
                 observePollStateUseCase = get<DomainObservePollStateUseCase>(),
                 endPollUseCase = get<DomainEndPollUseCase>(),
                 registeredPlayersRefresher = get(),
-                resetAllRatingsAsHostUseCase = get<DomainResetAllRatingsAsHostUseCase>(),
                 hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
                 isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
             )

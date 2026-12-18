@@ -493,8 +493,6 @@ class SurveyScreenViewModelTest {
 
         override suspend fun endPoll(): Result<Unit> = error("not used")
 
-        override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("not used")
-
         override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
 
         override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = error("not used")

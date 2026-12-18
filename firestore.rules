@@ -181,7 +181,9 @@ service cloud.firestore {
                 allow read: if isClubMember(clubId);
                 allow create, update: if isHostUserForClub(clubId)
                     && request.resource.data.keys().hasOnly(['createdAt', 'createdAtFormatted', 'selectedParticipants']);
-                allow delete: if isHostUserForClub(clubId);
+                // A round with its ballots and result is final: clients, hosts included, cannot delete it. Only the
+                // server removes rounds, when a team or an account is deleted.
+                allow delete: if false;
 
                 match /user_ratings/{voterId} {
                     allow get: if isClubMember(clubId)
@@ -195,8 +197,9 @@ service cloud.firestore {
                         && request.resource.data.voterName == currentPlayerName(clubId)
                         && isWritableCurrentPollRound(clubId, pollId)
                         && hasValidRatings(clubId);
-                    // Removing a single ballot and comparing the results would show what was on it.
-                    allow delete: if isHostUserForClub(clubId) && !ballotsArePrivate();
+                    // A cast ballot is final: nobody removes a single one, hosts included. Removing one and comparing the
+                    // results would show what was on it. The server removes ballots only together with their round.
+                    allow update, delete: if false;
                 }
             }
 
@@ -458,8 +461,7 @@ service cloud.firestore {
         // Explizite Rule fuer collectionGroup("user_ratings")
         match /clubs/{clubId}/{path=**}/user_ratings/{voterId} {
             allow read: if isClubMember(clubId) && !ballotsArePrivate();
-            allow create, update: if false;
-            allow delete: if isHostUserForClub(clubId) && !ballotsArePrivate();
+            allow create, update, delete: if false;
         }
 
         // Explizite Rule fuer collectionGroup("user_votes")

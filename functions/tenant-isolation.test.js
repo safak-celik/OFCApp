@@ -198,7 +198,7 @@ rules("members, removed hosts and hosts of another team cannot write host-manage
 
 rules("only a host of the team can delete its rounds, results, votes and events", async () => {
   const paths = [
-    `${clubA}/poll_rounds/poll1/user_ratings/Alex`, `${clubA}/poll_rounds/poll1`, `${clubA}/poll_summaries/poll1`,
+    `${clubA}/poll_summaries/poll1`,
     `${clubA}/potd_rounds/potd1/user_votes/Alex`, `${clubA}/potd_rounds/potd1`, `${clubA}/potd_winners/potd1`,
     `${clubA}/potd_state/current`,
     `${clubA}/team_events/event1`,
@@ -208,6 +208,12 @@ rules("only a host of the team can delete its rounds, results, votes and events"
     await denied("DELETE", path, hostB);
   }
   for (const path of paths) await allowed("DELETE", path, hostA);
+});
+
+rules("a cast poll ballot and its round cannot be deleted by anybody, hosts included", async () => {
+  for (const path of [`${clubA}/poll_rounds/poll1/user_ratings/Alex`, `${clubA}/poll_rounds/poll1`]) {
+    for (const caller of [memberA, hostB, hostA]) await denied("DELETE", path, caller);
+  }
 });
 
 // Voting identity
@@ -280,10 +286,10 @@ rules("a poll ballot cannot be changed after it was cast", async () => {
   await denied("PATCH", rating, hostA, rate({ Alex: 2 }));
 });
 
-rules("a member can rate again after a host has removed their ballot", async () => {
+rules("a member cannot rate again: a host cannot remove the ballot, so it stays as it was cast", async () => {
   await allowed("PATCH", rating, memberA, rate({ Alex: 7 }));
-  await allowed("DELETE", rating, hostA);
-  await allowed("PATCH", rating, memberA, rate({ Alex: 2 }));
+  await denied("DELETE", rating, hostA);
+  await denied("PATCH", rating, memberA, rate({ Alex: 2 }));
 });
 
 const potdVote = `${clubA}/potd_rounds/potd1/user_votes/Sam`;

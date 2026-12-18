@@ -8,8 +8,6 @@ sealed interface PollEvent : BaseEvent {
 
     data object EndPollAsHost : PollEvent
 
-    data object ResetAllRatingsAsHost : PollEvent
-
     data class ToggleParticipantSelection(val playerName: String) : PollEvent
 
     data object SelectAllParticipants : PollEvent

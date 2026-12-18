@@ -17,7 +17,6 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUseCase
 import kotlinx.coroutines.Dispatchers
@@ -90,7 +89,6 @@ class PollViewModelTest {
             SubmitRatingsUseCase(repository),
             ObservePollStateUseCase(repository),
             EndPollUseCase(repository),
-            ResetAllRatingsAsHostUseCase(repository),
             HasUserVotedUseCase(repository),
             IsCurrentUserHostUseCase(repository),
             { PlayerDirectory.syncRegisteredPlayers(club.key, serverMembers) },
@@ -144,31 +142,6 @@ class PollViewModelTest {
         send(viewModel, PollEvent.EndPollAsHost)
         assertEquals(0, repository.ended)
         assertEquals(AppError.NO_PERMISSION, viewModel.state.failedAction?.failure?.error)
-    }
-
-    @Test
-    fun theHostDeletesAllRatings() = runTest {
-        val viewModel = viewModel()
-        send(viewModel, PollEvent.ResetAllRatingsAsHost)
-        assertEquals(1, repository.resets)
-        assertEquals(PollActionState.Success(PollAction.RESET_RATINGS), viewModel.state.actionState)
-    }
-
-    @Test
-    fun aMemberCannotDeleteAllRatings() = runTest {
-        repository.host = Result.success(false)
-        val viewModel = viewModel()
-        send(viewModel, PollEvent.ResetAllRatingsAsHost)
-        assertEquals(0, repository.resets)
-        assertEquals(AppError.NO_PERMISSION, viewModel.state.failedAction?.failure?.error)
-    }
-
-    @Test
-    fun deletingThatFailsIsReported() = runTest {
-        repository.resetResult = Result.failure(AppFailureException(AppError.TIMEOUT, "slow"))
-        val viewModel = viewModel()
-        send(viewModel, PollEvent.ResetAllRatingsAsHost)
-        assertEquals(PollAction.RESET_RATINGS, viewModel.state.failedAction?.action)
     }
 
     @Test
@@ -325,12 +298,10 @@ class PollViewModelTest {
         var hasVoted: Result<Boolean> = Result.success(false)
         var startResult: Result<Long> = Result.success(1L)
         var endResult: Result<Unit> = Result.success(Unit)
-        var resetResult: Result<Unit> = Result.success(Unit)
         var submitResult: Result<Unit> = Result.success(Unit)
         val ballots = mutableListOf<Map<String, Int>>()
         var started = 0
         var ended = 0
-        var resets = 0
 
         override fun observePollState() = session.filterNotNull()
 
@@ -349,11 +320,6 @@ class PollViewModelTest {
         override suspend fun endPoll(): Result<Unit> {
             if (endResult.isSuccess) ended++
             return endResult
-        }
-
-        override suspend fun resetAllRatingsAsHost(): Result<Unit> {
-            if (resetResult.isSuccess) resets++
-            return resetResult
         }
 
         override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> {

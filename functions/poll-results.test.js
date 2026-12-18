@@ -221,9 +221,26 @@ integration("after the switch a host cannot remove a single ballot", async () =>
   assert.equal(await exists(`${round}/user_ratings/Kim`), true);
 });
 
-integration("after the switch a host can still delete whole rounds, which is what a reset does", async () => {
+integration("a cast ballot is final: before the switch as well nobody can remove or change it, hosts and the voter included", async () => {
+  for (const uid of ["alex", "kim", "sam"]) {
+    assert.equal(await remove(uid, `${round}/user_ratings/Kim`), 403);
+    assert.equal(await remove(uid, `${round}/user_ratings/Alex`), 403);
+  }
+  assert.equal(await castVote("kim", "Kim"), 403);
+  assert.equal(await exists(`${round}/user_ratings/Kim`), true);
+  assert.equal(await exists(`${round}/user_ratings/Alex`), true);
+});
+
+integration("a round is final: a host cannot delete it, with the switch off as well, and its ballots stay", async () => {
+  for (const uid of ["alex", "kim", "stranger"]) assert.equal(await remove(uid, round), 403);
+  assert.equal(await exists(round), true);
+  assert.equal(await exists(`${round}/user_ratings/Kim`), true);
+});
+
+integration("after the switch a host cannot delete a round either", async () => {
   await makePrivate();
-  assert.equal(await remove("alex", round), 200);
+  assert.equal(await remove("alex", round), 403);
+  assert.equal(await exists(round), true);
 });
 
 integration("after the switch the old summaries are closed", async () => {

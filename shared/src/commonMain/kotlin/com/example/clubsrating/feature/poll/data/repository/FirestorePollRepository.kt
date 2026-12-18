@@ -97,22 +97,6 @@ class FirestorePollRepository : PollRepository {
         pollDoc.updateFields { "isActive" to false }
     }
 
-    override suspend fun resetAllRatingsAsHost(): Result<Unit> = teamSessionResult {
-        // The server removes the ballots, result and summary of every round deleted here. Rounds go first, so that
-        // ending the running round below does not publish it.
-        roundsCollection.get().documents.forEach { roundDoc ->
-            roundsCollection.document(roundDoc.id).delete()
-        }
-
-        val pollSnapshot = pollDoc.get()
-        if (pollSnapshot.exists) {
-            pollDoc.updateFields {
-                "isActive" to false
-                "endTime" to 0L
-            }
-        }
-    }
-
     override fun observePollResults(): Flow<Result<PollResults>> = resultsCollection
         // With metadata changes, so that "there really are no results" arrives as well after an empty cache.
         .snapshots(includeMetadataChanges = true)

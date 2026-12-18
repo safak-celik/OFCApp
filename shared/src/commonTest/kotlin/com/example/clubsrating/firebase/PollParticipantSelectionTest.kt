@@ -22,7 +22,6 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUseCase
 import com.example.clubsrating.feature.poll.presentation.PollEvent
@@ -422,7 +421,6 @@ class PollParticipantSelectionTest {
         SubmitRatingsUseCase(repository),
         ObservePollStateUseCase(repository),
         EndPollUseCase(repository),
-        ResetAllRatingsAsHostUseCase(repository),
         HasUserVotedUseCase(repository),
         IsCurrentUserHostUseCase(repository),
     ).also { viewModels.put("poll", it) }
@@ -467,7 +465,6 @@ class PollParticipantSelectionTest {
         }
         override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = error("Unexpected submit")
         override suspend fun endPoll(): Result<Unit> = error("Unexpected end")
-        override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("Unexpected reset")
         override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
         override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = error("Unexpected ratings")
     }

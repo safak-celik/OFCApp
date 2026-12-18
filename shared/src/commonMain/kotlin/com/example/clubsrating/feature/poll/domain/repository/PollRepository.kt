@@ -15,8 +15,6 @@ interface PollRepository {
 
     suspend fun endPoll(): Result<Unit>
 
-    suspend fun resetAllRatingsAsHost(): Result<Unit>
-
     suspend fun hasUserVoted(): Result<Boolean>
 
     suspend fun isCurrentUserHost(): Result<Boolean>
