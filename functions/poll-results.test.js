@@ -1,6 +1,8 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const results = require("./poll-results");
+const { deleteApp, getApp, getApps, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 // Anonymous poll results: what the server publishes, and what clients may read before and after the switch.
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -11,7 +13,6 @@ const session = `${club}/sessions/current_poll`;
 const round = `${club}/poll_rounds/1000`;
 const result = `${club}/poll_results/1000`;
 const participants = ["Alex", "Sam", "Kim", "Robin"];
-let admin;
 let db;
 let handlers;
 
@@ -19,9 +20,8 @@ before(() => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
   process.env.GCLOUD_PROJECT = projectId;
-  admin = require("firebase-admin");
-  admin.initializeApp({ projectId });
-  db = admin.firestore();
+  initializeApp({ projectId });
+  db = getFirestore();
   handlers = require("./index");
   require("firebase-functions").logger.info = () => {};
 });
@@ -39,7 +39,7 @@ beforeEach(async () => {
   await ballot("Robin", { Sam: 7, Kim: 8 });
 });
 after(async () => {
-  if (admin) await admin.app().delete();
+  if (getApps().length) await deleteApp(getApp());
 });
 
 function integration(name, callback) {

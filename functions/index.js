@@ -1,4 +1,5 @@
-const admin = require("firebase-admin");
+const { getApps, initializeApp } = require("firebase-admin/app");
+const services = require("./admin-services");
 const { onDocumentDeleted, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -9,8 +10,8 @@ const pollResults = require("./poll-results");
 const { revokeDevice, sendTeamPush } = require("./push-devices");
 const { buildTeamEventNotification } = require("./team-event-notification");
 
-if (!admin.apps.length) {
-  admin.initializeApp();
+if (!getApps().length) {
+  initializeApp();
 }
 
 // Cost cap for every function (the test API below sets its own, lower one): a flood of calls cannot start more than this
@@ -146,7 +147,7 @@ exports.registerPersonalTeam = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
   logMissingAppCheck(request, "Personal team registration");
   try {
-    return await teamRegistry.registerTeam(admin.firestore(), admin.auth(), bearerToken(request), request.data, {
+    return await teamRegistry.registerTeam(services.firestore(), services.auth(), bearerToken(request), request.data, {
       verifyClub: (eaClubId, platform) => teamRegistry.verifyEaClub(eaClubId, platform),
     });
   } catch (error) {
@@ -159,7 +160,7 @@ function teamRegistryCallable(operation, handler) {
     if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
     logMissingAppCheck(request, operation);
     try {
-      return await handler(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+      return await handler(services.firestore(), services.auth(), bearerToken(request), request.data);
     } catch (error) {
       throw toHttpsError(error, operation);
     }
@@ -181,9 +182,9 @@ exports.unregisterPushDevice = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated");
   logMissingAppCheck(request, "Unregister push device");
   try {
-    const identity = await admin.auth().verifyIdToken(bearerToken(request), true);
+    const identity = await services.auth().verifyIdToken(bearerToken(request), true);
     if (identity.firebase?.sign_in_provider === "anonymous") throw new HttpsError("permission-denied", "Personal account required");
-    await revokeDevice(admin.firestore(), identity.uid, identity.auth_time, request.data?.deviceId);
+    await revokeDevice(services.firestore(), identity.uid, identity.auth_time, request.data?.deviceId);
     return { removed: true };
   } catch (error) {
     if (error instanceof HttpsError) throw error;
@@ -198,7 +199,7 @@ exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token,
   }));
 
 exports.cleanupDeletedAccountPushRevocations = onSchedule("every 24 hours", async () => {
-  const db = admin.firestore();
+  const db = services.firestore();
   const expired = await db.collection("account_push_revocations").where("purgeAfter", "<=", new Date()).get();
   for (const document of expired.docs) await db.recursiveDelete(document.ref);
 });
@@ -210,7 +211,7 @@ exports.previewTeamInvitation = onCall(CALLABLE_OPTIONS, async (request) => {
   try {
     // Google's front end appends the address it saw. Everything before the last entry was sent by the caller.
     const forwarded = String(request.rawRequest?.headers?.["x-forwarded-for"] || "").split(",").pop().trim();
-    return await teamRegistry.previewTeamInvitation(admin.firestore(), request.data, {
+    return await teamRegistry.previewTeamInvitation(services.firestore(), request.data, {
       ip: forwarded || request.rawRequest?.ip || "",
     });
   } catch (error) {
@@ -222,7 +223,7 @@ exports.reportTeamDispute = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
   logMissingAppCheck(request, "Team dispute");
   try {
-    const result = await teamRegistry.reportTeamDispute(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+    const result = await teamRegistry.reportTeamDispute(services.firestore(), services.auth(), bearerToken(request), request.data);
     logger.warn("Team dispute reported", { disputeId: result.disputeId });
     return result;
   } catch (error) {
@@ -271,7 +272,7 @@ function buildTeamEventTimeLabel(data) {
 
 async function changeTopicSubscription(subscribe, tokens, topic, context) {
   if (!tokens.length || !topic) return;
-  const messaging = admin.messaging();
+  const messaging = services.messaging();
   try {
     const response = subscribe
       ? await messaging.subscribeToTopic(tokens, topic)
@@ -294,7 +295,7 @@ exports.notifyTeamEventCreated = onDocumentWritten(
     }
 
     try {
-      const team = await admin.firestore().doc(`team_registry/${event.params.clubId}`).get();
+      const team = await services.firestore().doc(`team_registry/${event.params.clubId}`).get();
       if (!team.exists || team.get("status") !== "active") return;
       const content = buildTeamEventNotification(
         team.get("displayName"),
@@ -304,7 +305,7 @@ exports.notifyTeamEventCreated = onDocumentWritten(
         String(event.params.eventId || ""),
         getTrimmedString(afterData, "type"),
       );
-      await sendTeamPush(admin.firestore(), admin.messaging(), event.params.clubId, {
+      await sendTeamPush(services.firestore(), services.messaging(), event.params.clubId, {
         ...content,
         android: {
           priority: "high",
@@ -356,7 +357,7 @@ exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
       return;
     }
 
-    const db = admin.firestore();
+    const db = services.firestore();
     const currentPollRef = db.doc(`clubs/${clubId}/sessions/current_poll`);
     const currentPollSnap = await currentPollRef.get();
     if (!currentPollSnap.exists) {
@@ -413,7 +414,7 @@ exports.autoEndPotdWhenAllParticipantsVoted = onDocumentWritten(
     if (!event.data.after.exists) return;
 
     const { clubId, potdId } = event.params;
-    const db = admin.firestore();
+    const db = services.firestore();
     const sessionRef = db.doc(`clubs/${clubId}/sessions/current_potd`);
     const sessionSnap = await sessionRef.get();
     if (!sessionSnap.exists || sessionSnap.data().isActive !== true ||
@@ -452,7 +453,7 @@ exports.publishPollResultsWhenRoundEnds = onDocumentWritten(
     const after = event.data.after.exists ? event.data.after.data() : null;
     const pollId = pollResults.endedRoundId(before, after);
     if (!pollId) return;
-    if (await pollResults.publishRound(admin.firestore(), event.params.clubId, pollId)) {
+    if (await pollResults.publishRound(services.firestore(), event.params.clubId, pollId)) {
       logger.info("Published poll results", { clubId: event.params.clubId, pollId });
     }
   },
@@ -461,12 +462,12 @@ exports.publishPollResultsWhenRoundEnds = onDocumentWritten(
 exports.cleanUpDeletedPollRound = onDocumentDeleted(
   "clubs/{clubId}/poll_rounds/{pollId}",
   async (event) => {
-    await pollResults.removeRound(admin.firestore(), event.params.clubId, event.params.pollId);
+    await pollResults.removeRound(services.firestore(), event.params.clubId, event.params.pollId);
   },
 );
 
 exports.endExpiredVotingSessions = onSchedule("every 1 minutes", async () => {
-  const db = admin.firestore();
+  const db = services.firestore();
   const now = Date.now();
   const expiring = await db.collectionGroup("sessions")
     .where("sessionType", "in", ["poll", "potd"])
@@ -511,7 +512,7 @@ exports.finalizePotdWinnerWhenSessionEnds = onDocumentWritten(
     }
 
     const { clubId } = event.params;
-    const db = admin.firestore();
+    const db = services.firestore();
     const winnerRef = db.doc(`clubs/${clubId}/potd_winners/${potdId}`);
     const savedWinner = await winnerRef.get();
     let winner = savedWinner.exists ? savedWinner.data() : null;
@@ -573,7 +574,7 @@ if (["ofcapp", "ofcapp-debug"].includes(process.env.GCLOUD_PROJECT)) {
   const isTestProject = process.env.GCLOUD_PROJECT === "ofcapp-debug";
   exports.fakeEa = onRequest({ invoker: "public", maxInstances: 5 }, async (request, response) => {
     const { status, body } = isTestProject
-      ? fakeEa.respond(request.path, request.query, (await admin.firestore().doc("test_env/ea").get()).data() || {})
+      ? fakeEa.respond(request.path, request.query, (await services.firestore().doc("test_env/ea").get()).data() || {})
       : fakeEa.respondInProduction(request.path, request.query);
     response.status(status).json(body);
   });

@@ -1,6 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { registerTeam } = require("./team-registry");
+const { deleteApp, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 // The registration switch after the cutover. The other registration invariants are in favorite-match-store.test.js.
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -19,8 +21,8 @@ test("switching registration off after the cutover closes it again, without leav
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
   const response = await fetch(`http://${host}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: "DELETE" });
   assert.equal(response.ok, true);
-  const app = require("firebase-admin").initializeApp({ projectId }, "team-registration-integration-tests");
-  const db = app.firestore();
+  const app = initializeApp({ projectId }, "team-registration-integration-tests");
+  const db = getFirestore(app);
   try {
     const control = db.doc("team_registration_control/state");
     await control.set({ enabled: false, legacyResetComplete: true, legacyAccessDisabled: true });
@@ -31,7 +33,7 @@ test("switching registration off after the cutover closes it again, without leav
     await control.update({ enabled: true });
     assert.equal((await registerTeam(db, auth, "alex", input)).teamId, "pt_common-gen5_100");
   } finally {
-    await app.delete();
+    await deleteApp(app);
   }
 });
 
@@ -44,8 +46,8 @@ function slotTest(name, callback) {
     assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
     const response = await fetch(`http://${host}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: "DELETE" });
     assert.equal(response.ok, true);
-    const app = require("firebase-admin").initializeApp({ projectId }, "team-slot-integration-tests");
-    const db = app.firestore();
+    const app = initializeApp({ projectId }, "team-slot-integration-tests");
+    const db = getFirestore(app);
     // Accounts share an address when their ids only differ after a "+", to test the per-address limit.
     const identity = (uid) => `${uid.split("+")[0]}@example.test`;
     const slotAuth = {
@@ -83,7 +85,7 @@ function slotTest(name, callback) {
       await db.doc("team_registration_control/state").set({ enabled: true, legacyResetComplete: true, legacyAccessDisabled: true });
       await callback(api);
     } finally {
-      await app.delete();
+      await deleteApp(app);
     }
   });
 }
