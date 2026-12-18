@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { ratingRounds, potdRounds } = require("./review-content");
+const { ratingRounds, extraRatingRounds, potdRounds, DAY_MS } = require("./review-content");
 
 const NAMES = ["TestHost", "TestSpieler1", "TestSpieler2", "TestSpieler3", "TestSpieler4", "TestSpieler5", "TestSpieler6", "TestSpieler7", "TestSpieler8"];
 const NOW = 1_800_000_000_000;
@@ -50,4 +50,63 @@ test("several players of the day, one with the most titles", () => {
   const titles = winners.reduce((counts, { playerName }) => ({ ...counts, [playerName]: (counts[playerName] ?? 0) + 1 }), {});
   assert.ok(Object.keys(titles).length >= 3);
   assert.ok(Math.max(...Object.values(titles)) >= 3);
+});
+
+const extra = extraRatingRounds(NAMES, NOW);
+
+test("the extra rounds are many, with unique ids, oldest first and several months long", () => {
+  assert.equal(extra.length, 60);
+  assert.equal(new Set(extra.map((round) => round.pollId)).size, extra.length);
+  assert.ok(extra.every((round, index) => index === 0 || round.createdAt > extra[index - 1].createdAt));
+  assert.ok(NOW - extra[0].createdAt > 200 * DAY_MS);
+  assert.ok(NOW - extra.at(-1).createdAt >= 3 * DAY_MS);
+});
+
+test("extra rounds never reuse the id of a round of ratingRounds", () => {
+  const taken = new Set(rounds.map((round) => round.pollId));
+  assert.ok(extra.every((round) => !taken.has(round.pollId)));
+});
+
+test("extra ratings are valid, sorted high to low and the vote count is the same for everybody in a round", () => {
+  for (const round of extra) {
+    const lengths = new Set(Object.values(round.ratings).map((ratings) => ratings.length));
+    assert.equal(lengths.size, 1);
+    assert.ok([...lengths][0] >= 1 && [...lengths][0] <= 12);
+    assert.deepEqual(round.participants, Object.keys(round.ratings));
+    assert.ok(round.participants.length >= 5);
+    for (const ratings of Object.values(round.ratings)) {
+      assert.ok(ratings.every((value) => Number.isInteger(value) && value >= 1 && value <= 10));
+      assert.deepEqual(ratings, [...ratings].sort((a, b) => b - a));
+    }
+  }
+});
+
+test("every player but the last one has many rounds and many single votes, the last one still none", () => {
+  for (const name of NAMES.slice(0, -1)) {
+    const own = extra.filter((round) => name in round.ratings);
+    assert.ok(own.length >= 40, `${name} has only ${own.length} rounds`);
+    assert.ok(own.reduce((sum, round) => sum + round.ratings[name].length, 0) >= 250, `${name} has too few single votes`);
+  }
+  assert.ok(extra.every((round) => !(NAMES.at(-1) in round.ratings)));
+});
+
+test("extra rounds use every rating from 1 to 10 and have rounds with up to 12 votes", () => {
+  const seen = new Set(extra.flatMap((round) => Object.values(round.ratings).flat()));
+  for (let value = 1; value <= 10; value += 1) assert.ok(seen.has(value), `rating ${value} is missing`);
+  assert.equal(Math.max(...extra.map((round) => Object.values(round.ratings)[0].length)), 12);
+});
+
+test("the same call gives the same rounds, and the rounds follow the day, not the moment", () => {
+  assert.deepEqual(extraRatingRounds(NAMES, NOW), extra);
+  const sameDay = NOW - (NOW % DAY_MS) + 5 * 60 * 60 * 1000;
+  assert.deepEqual(extraRatingRounds(NAMES, sameDay).map((round) => round.pollId), extraRatingRounds(NAMES, NOW - (NOW % DAY_MS) + 1).map((round) => round.pollId));
+});
+
+test("a rising player averages higher in new rounds than in old ones", () => {
+  const average = (list, name) => {
+    const votes = list.flatMap((round) => round.ratings[name] ?? []);
+    return votes.reduce((sum, value) => sum + value, 0) / votes.length;
+  };
+  const rising = NAMES[4];
+  assert.ok(average(extra.slice(30), rising) > average(extra.slice(0, 30), rising) + 0.5);
 });

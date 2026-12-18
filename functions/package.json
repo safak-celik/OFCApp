@@ -6,12 +6,13 @@
   },
   "main": "index.js",
   "scripts": {
-    "lint": "node --check index.js && node --check push-devices.js && node --check account-favorites.js && node --check team-event-notification.js && node --check favorite-match-collector.js && node --check team-registry.js && node --check poll-results.js && node --check backfill-poll-results.js && node --check test-env/fake-ea.js && node --check test-env/seed.js && node --check test-env/review-team.js && node --check test-env/review-content.js",
+    "lint": "node --check index.js && node --check push-devices.js && node --check account-favorites.js && node --check team-event-notification.js && node --check favorite-match-collector.js && node --check team-registry.js && node --check poll-results.js && node --check backfill-poll-results.js && node --check test-env/fake-ea.js && node --check test-env/seed.js && node --check test-env/review-team.js && node --check test-env/review-content.js && node --check test-env/connect.js && node --check test-env/add-ratings.js",
     "test": "node --test",
     "test:integration": "firebase emulators:exec --only firestore --project demo-favorite-matches --config ../firebase.collector-emulator.json \"node --test --test-concurrency=1 favorite-match-store.test.js team-invitation.test.js tenant-isolation.test.js deletion.test.js voting-lifecycle.test.js push-triggers.test.js team-registration.test.js preview-rate-limit.test.js poll-results.test.js ../scripts/test-lineup-rules.mjs\"",
     "collector": "node favorite-match-collector.js",
     "seed": "node test-env/seed.js",
     "review-team": "node test-env/review-team.js",
+    "add-ratings": "node test-env/add-ratings.js",
     "deploy": "firebase deploy --only functions --project ofcapp",
     "deploy:test": "firebase deploy --only functions,firestore --project ofcapp-debug"
   },
