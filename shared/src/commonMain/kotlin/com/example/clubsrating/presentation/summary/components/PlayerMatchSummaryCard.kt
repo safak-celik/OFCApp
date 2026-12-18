@@ -294,7 +294,7 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                         if (slot.total > 0) {
                             Text(
                                 slot.total.toString(),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = AppTextStyles.labelSmall(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -317,7 +317,7 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                     }
                     Text(
                         slot.value.toString(),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = AppTextStyles.labelSmall(),
                         fontWeight = FontWeight.Bold,
                         color = if (slot.total == 0) color.copy(alpha = 0.4f) else color,
                     )
