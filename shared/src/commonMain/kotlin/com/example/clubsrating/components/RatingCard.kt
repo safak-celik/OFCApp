@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -118,7 +119,9 @@ private fun PlayerInitial(name: String) {
     Box(
         modifier = Modifier
             .size(INITIAL_CIRCLE_SIZE)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape)
+            // The letter only repeats the name next to it.
+            .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -158,7 +161,8 @@ private fun ClearableRatingBadge(
         )
         Icon(
             imageVector = Icons.Rounded.Close,
-            contentDescription = clearLabel,
+            // The clickable's onClickLabel already says what the badge does; a second description would read it twice.
+            contentDescription = null,
             modifier = Modifier.size(18.dp),
             tint = color,
         )

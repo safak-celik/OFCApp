@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -653,7 +654,7 @@ private fun PlayerSelectionRow(
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Box(
-                modifier = Modifier.size(36.dp).background(accent.copy(alpha = 0.15f), CircleShape),
+                modifier = Modifier.size(36.dp).background(accent.copy(alpha = 0.15f), CircleShape).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

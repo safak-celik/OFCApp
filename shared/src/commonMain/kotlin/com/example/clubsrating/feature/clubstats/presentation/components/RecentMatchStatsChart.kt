@@ -32,6 +32,7 @@ import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchS
 import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -52,18 +53,7 @@ fun RecentMatchStatsChart(
         FilterButton(
             options = RecentMatchStatMetric.entries,
             selected = state.selectedMetric,
-            label = {
-                stringResource(
-                    when (it) {
-                        RecentMatchStatMetric.EA_RATING -> Res.string.player_detail_ea_rating
-                        RecentMatchStatMetric.GOALS -> Res.string.player_detail_goals
-                        RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
-                        RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate
-                        RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> Res.string.player_detail_tackle_success_rate
-                        RecentMatchStatMetric.INTERCEPTIONS -> Res.string.player_detail_interceptions
-                    },
-                )
-            },
+            label = { stringResource(it.labelRes()) },
             onSelected = onMetricSelected,
         )
         if (state.hasError) {
@@ -89,6 +79,7 @@ fun RecentMatchStatsChart(
                 emphasizeZeroLine = true,
                 fillToZeroLine = true,
                 emptyMessage = null,
+                description = "${stringResource(Res.string.recent_match_stats_chart_title)}: ${stringResource(state.selectedMetric.labelRes())}",
             )
         } else {
             AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -143,4 +134,13 @@ private fun RecentMatchStatsChartPreview() = AppPreview {
         ),
         onMetricSelected = {},
     )
+}
+
+private fun RecentMatchStatMetric.labelRes(): StringResource = when (this) {
+    RecentMatchStatMetric.EA_RATING -> Res.string.player_detail_ea_rating
+    RecentMatchStatMetric.GOALS -> Res.string.player_detail_goals
+    RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
+    RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate
+    RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> Res.string.player_detail_tackle_success_rate
+    RecentMatchStatMetric.INTERCEPTIONS -> Res.string.player_detail_interceptions
 }

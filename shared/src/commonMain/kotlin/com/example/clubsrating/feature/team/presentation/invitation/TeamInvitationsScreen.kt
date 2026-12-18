@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -409,7 +410,7 @@ private fun PlayerInitial(
     }
     val gloss = appDesignStyle().glossBrush
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(background).drawBehind { drawRect(gloss) },
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(background).drawBehind { drawRect(gloss) }.clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         Text(

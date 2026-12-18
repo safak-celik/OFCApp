@@ -882,4 +882,5 @@
     <string name="a11y_picker_previous">Vorheriger Wert</string>
     <string name="a11y_loading">Lädt</string>
     <string name="a11y_refresh">Aktualisieren</string>
+    <string name="a11y_chart_summary">%1$s. Werte: %2$d, erster %3$s, letzter %4$s, niedrigster %5$s, höchster %6$s</string>
 </resources>

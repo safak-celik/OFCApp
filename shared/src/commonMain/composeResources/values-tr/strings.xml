@@ -835,4 +835,5 @@
     <string name="a11y_picker_previous">Önceki değer</string>
     <string name="a11y_loading">Yükleniyor</string>
     <string name="a11y_refresh">Yenile</string>
+    <string name="a11y_chart_summary">%1$s. Değer sayısı: %2$d, ilk %3$s, son %4$s, en düşük %5$s, en yüksek %6$s</string>
 </resources>

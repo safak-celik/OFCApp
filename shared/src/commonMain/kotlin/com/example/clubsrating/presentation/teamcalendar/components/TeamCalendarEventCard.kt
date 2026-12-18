@@ -275,7 +275,7 @@ private fun RsvpButton(
     }
 }
 
-private val RSVP_BUTTON_HEIGHT = 44.dp
+private val RSVP_BUTTON_HEIGHT = 48.dp
 
 @ComponentPreviews
 @Composable

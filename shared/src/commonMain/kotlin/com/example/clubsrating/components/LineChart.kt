@@ -61,12 +61,14 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.a11y_chart_summary
 import clubsrating.composeapp.generated.resources.player_ratings_chart_point_date
 import clubsrating.composeapp.generated.resources.player_ratings_chart_point_rating
 import clubsrating.composeapp.generated.resources.player_ratings_chart_title
@@ -103,6 +105,8 @@ fun LineChart(
     emphasizeZeroLine: Boolean = false,
     fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
+    // What the chart shows, for screen readers; defaults to the rating history.
+    description: String = stringResource(Res.string.player_ratings_chart_title),
 ) {
     val style = appDesignStyle()
     val isGlassEnabled = LocalLiquidGlassEnabled.current
@@ -181,6 +185,26 @@ fun LineChart(
     var selectedPointIndex by remember(points, canInteractWithPoints) { mutableStateOf<Int?>(null) }
     var pointBubbleSize by remember(points) { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
+    // Screen readers cannot see the line, so the description names the numbers it is drawn from.
+    val chartDescription =
+        if (points.isEmpty()) {
+            description
+        } else {
+            stringResource(
+                Res.string.a11y_chart_summary,
+                description,
+                points.size,
+                formatChartRating(points.first().average),
+                formatChartRating(points.last().average),
+                formatChartRating(points.minOf { it.average }),
+                formatChartRating(points.maxOf { it.average }),
+            )
+        }
+    val selectedPointDescription =
+        selectedPointIndex?.let { points.getOrNull(it) }?.let { point ->
+            val rating = stringResource(Res.string.player_ratings_chart_point_rating, formatChartRating(point.average))
+            if (point.label.isBlank()) rating else "$rating, ${point.label}"
+        }
     val pointAccessibilityActions =
         if (canInteractWithPoints) {
             points.mapIndexed { index, point ->
@@ -278,7 +302,8 @@ fun LineChart(
                         enablePointInteraction = canInteractWithPoints,
                         segmentColors = segmentColors,
                         revealProgress = { revealProgress.value },
-                        chartDescription = stringResource(Res.string.player_ratings_chart_title),
+                        chartDescription = chartDescription,
+                        selectedPointDescription = selectedPointDescription,
                         pointAccessibilityActions = pointAccessibilityActions,
                         onPointSelected = { selectedPointIndex = it },
                     )
@@ -359,6 +384,7 @@ private fun LineChartCanvas(
     segmentColors: List<Color>,
     revealProgress: () -> Float,
     chartDescription: String,
+    selectedPointDescription: String?,
     pointAccessibilityActions: List<CustomAccessibilityAction>,
     onPointSelected: (Int?) -> Unit,
 ) {
@@ -419,6 +445,8 @@ private fun LineChartCanvas(
             }
             .semantics {
                 contentDescription = chartDescription
+                // Choosing a point with a screen reader action only moves a bubble on screen, so its value is stated as the state.
+                selectedPointDescription?.let { stateDescription = it }
                 customActions = pointAccessibilityActions
             }
             .drawWithCache {
