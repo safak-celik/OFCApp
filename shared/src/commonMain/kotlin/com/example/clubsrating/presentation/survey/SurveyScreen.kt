@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.RatingCard
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
@@ -128,7 +128,7 @@ internal fun SurveyScreenContent(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
     ) {
         when {
-            !state.isEligibilityResolved -> CircularProgressIndicator()
+            !state.isEligibilityResolved -> LoadingSpinner()
             !state.isCurrentUserEligibleForCurrentPoll -> NotAllowedToParticipateComponent()
             else -> SurveyComponent(
                 state = state,

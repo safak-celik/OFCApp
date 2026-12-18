@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
@@ -135,7 +137,11 @@ private fun ParticipantsHeader(
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
                 Icon(type.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(calendarEventTypeLabel(type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(
+                    calendarEventTypeLabel(type),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
             }
             Text(
                 "$dateLabel · $timeLabel",

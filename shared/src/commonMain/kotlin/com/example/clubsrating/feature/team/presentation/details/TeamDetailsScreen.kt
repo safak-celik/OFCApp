@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +46,7 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
@@ -111,7 +111,7 @@ internal fun TeamDetailsScreen(
         )
         // While a confirmation is open, the message is shown inside the dialog instead of behind it.
         if (state.pending == null) TeamDetailsMessageText(state.message)
-        if (state.isLoading || state.isBusy) CircularProgressIndicator()
+        if (state.isLoading || state.isBusy) LoadingSpinner()
 
         if (state.isHost && section == TeamDetailsSection.ALL) {
             PrimaryButton(

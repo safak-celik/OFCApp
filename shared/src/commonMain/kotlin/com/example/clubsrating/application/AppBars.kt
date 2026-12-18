@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,6 +94,7 @@ import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
 import com.example.clubsrating.components.EndVotingConfirmationDialog
 import com.example.clubsrating.components.EndVotingKind
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
 import com.example.clubsrating.components.tour.TourTarget
@@ -290,7 +293,14 @@ internal fun AppTopBarContent(
                                 null -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
 
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         Row(
                             modifier = Modifier.wrapContentWidth(),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.CenterHorizontally),
@@ -326,7 +336,14 @@ internal fun AppTopBarContent(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         Text(
                             text = currentPlayerName,
                             style = MaterialTheme.typography.labelMedium,
@@ -340,7 +357,14 @@ internal fun AppTopBarContent(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                     }
                 }
 
@@ -472,7 +496,7 @@ private fun TeamSwitcherButton(
                 state.isLoading && state.teams.isEmpty() -> Box(
                     modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
+                ) { LoadingSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
 
                 // A failed switch is answered by the error sheet; this is for a list that could not be loaded.
                 state.hasError && state.teams.isEmpty() -> Text(

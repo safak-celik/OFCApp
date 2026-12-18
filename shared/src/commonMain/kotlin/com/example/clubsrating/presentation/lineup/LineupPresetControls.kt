@@ -22,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -81,6 +79,7 @@ import clubsrating.composeapp.generated.resources.lineup_preset_update
 import clubsrating.composeapp.generated.resources.lineup_public_hint
 import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import com.example.clubsrating.components.AppModalBottomSheet
+import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.description
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.repository.LineupFailure
@@ -96,7 +95,7 @@ internal fun LineupPresetControls(
     onEvent: (LineupEvent) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
-        if (state.isLoadingPresets || state.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.isLoadingPresets || state.isSaving) LoadingBar(Modifier.fillMaxWidth())
         Row(
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             verticalAlignment = Alignment.CenterVertically,

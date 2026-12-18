@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
@@ -169,7 +169,7 @@ private fun FeedbackScreenContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
             ) {
                 if (state.isSubmitting) {
-                    CircularProgressIndicator()
+                    LoadingSpinner()
                 }
                 PrimaryButton(
                     onClick = { onEvent(FeedbackScreenEvent.SubmitFeedback) },

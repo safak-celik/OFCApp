@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -274,7 +276,13 @@ private fun AuthEntryScaffoldPreview() {
             journeyStep = AuthJourney.registerAccount,
         ) {
             AppScreenContainer {
-                Text(text = stringResource(Res.string.login_welcome_personal_account), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = stringResource(Res.string.login_welcome_personal_account),
+                    modifier = Modifier.semantics {
+                        heading()
+                    },
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
         }
     }

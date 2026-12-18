@@ -876,4 +876,9 @@
     <string name="a11y_trend_up">Trend steigend</string>
     <string name="a11y_trend_flat">Trend gleichbleibend</string>
     <string name="a11y_trend_down">Trend fallend</string>
+    <string name="a11y_picker_hours">Stunden</string>
+    <string name="a11y_picker_minutes">Minuten</string>
+    <string name="a11y_picker_next">Nächster Wert</string>
+    <string name="a11y_picker_previous">Vorheriger Wert</string>
+    <string name="a11y_loading">Lädt</string>
 </resources>

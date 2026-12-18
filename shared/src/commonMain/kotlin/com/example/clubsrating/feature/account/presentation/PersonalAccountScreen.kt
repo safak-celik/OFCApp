@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +64,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -166,6 +166,7 @@ import clubsrating.composeapp.generated.resources.login_password_hide
 import clubsrating.composeapp.generated.resources.login_password_show
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -695,11 +696,11 @@ private fun AccountProgress(
 ) {
     val showsSpinner = state.isBusy && !isSubmitLoading && lastAction != BusyAction.GOOGLE && lastAction != BusyAction.APPLE
     if (state.mode.isForm) {
-        if (showsSpinner) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+        if (showsSpinner) LoadingSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
     } else {
         // Status steps reserve the slot so the buttons below do not jump when the spinner appears.
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp), contentAlignment = Alignment.Center) {
-            if (showsSpinner) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+            if (showsSpinner) LoadingSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
         }
     }
 }
@@ -897,7 +898,18 @@ private fun FormHeader(
         modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
     ) {
-        if (title != null) Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        if (title !=
+            null
+        ) {
+            Text(
+                text = title,
+                modifier = Modifier.semantics {
+                    heading()
+                },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
         Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -1030,7 +1042,7 @@ private fun ProviderButton(
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
         if (isLoading) {
-            CircularProgressIndicator(color = contentColor, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))
+            LoadingSpinner(color = contentColor, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))
         } else {
             logo()
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXS))

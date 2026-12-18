@@ -20,22 +20,40 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.a11y_picker_hours
+import clubsrating.composeapp.generated.resources.a11y_picker_minutes
+import clubsrating.composeapp.generated.resources.a11y_picker_next
+import clubsrating.composeapp.generated.resources.a11y_picker_previous
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 import kotlin.time.Clock.System
 
 @Composable
@@ -44,6 +62,7 @@ fun WheelNumberPicker(
     initialValue: Int,
     onValueChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    label: String = "",
     itemHeight: Dp = 48.dp,
     enabled: Boolean = true,
 ) {
@@ -61,6 +80,15 @@ fun WheelNumberPicker(
     val currentOnValueChanged by rememberUpdatedState(onValueChanged)
     val isEnabled by rememberUpdatedState(enabled)
 
+    val scope = rememberCoroutineScope()
+    val nextLabel = stringResource(Res.string.a11y_picker_next)
+    val previousLabel = stringResource(Res.string.a11y_picker_previous)
+    // Screen readers cannot use the endless list; they get one adjustable element with the current value instead.
+    val moveBy: (Int) -> Boolean = { delta ->
+        if (isEnabled && delta != 0) scope.launch { listState.animateScrollToItem(listState.firstVisibleItemIndex + delta) }
+        isEnabled
+    }
+
     // Beobachte den aktuell zentrierten Index und melde ihn an die UI zurück
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }
@@ -71,7 +99,20 @@ fun WheelNumberPicker(
     }
 
     Box(
-        modifier = modifier.height(itemHeight * 3),
+        modifier = modifier
+            .height(itemHeight * 3)
+            .clearAndSetSemantics {
+                val current = listState.firstVisibleItemIndex.mod(items.size)
+                contentDescription = label
+                stateDescription = items[current].toString().padStart(2, '0')
+                if (!enabled) disabled()
+                progressBarRangeInfo = ProgressBarRangeInfo(current.toFloat(), 0f..(items.size - 1).toFloat(), (items.size - 2).coerceAtLeast(0))
+                setProgress { target -> moveBy(target.roundToInt() - current) }
+                customActions = listOf(
+                    CustomAccessibilityAction(nextLabel) { moveBy(1) },
+                    CustomAccessibilityAction(previousLabel) { moveBy(-1) },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
         // Optionale Hintergrund-Box für das ausgewählte Element in der Mitte
@@ -161,16 +202,17 @@ fun ScrollableTimePicker(
                 onTimeChanged(selectedHour, selectedMinute)
             },
             modifier = Modifier.weight(1f),
+            label = stringResource(Res.string.a11y_picker_hours),
             enabled = enabled,
         )
 
         // Doppelpunkt-Trenner
         Text(
             text = ":",
+            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS).clearAndSetSemantics {},
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS),
         )
 
         // Minuten-Rad
@@ -182,6 +224,7 @@ fun ScrollableTimePicker(
                 onTimeChanged(selectedHour, selectedMinute)
             },
             modifier = Modifier.weight(1f),
+            label = stringResource(Res.string.a11y_picker_minutes),
             enabled = enabled,
         )
     }

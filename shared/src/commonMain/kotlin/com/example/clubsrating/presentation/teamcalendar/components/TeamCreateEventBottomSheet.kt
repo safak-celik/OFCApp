@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import clubsrating.composeapp.generated.resources.Res
@@ -117,7 +118,13 @@ internal fun TeamCreateEventContent(
                 .padding(horizontal = spacing.spacingM),
             verticalArrangement = Arrangement.spacedBy(spacing.spacingM),
         ) {
-            Text(stringResource(Res.string.create_team_event), style = MaterialTheme.typography.headlineSmall)
+            Text(
+                stringResource(Res.string.create_team_event),
+                modifier = Modifier.semantics {
+                    heading()
+                },
+                style = MaterialTheme.typography.headlineSmall,
+            )
             Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
                 Text(stringResource(Res.string.calendar_choose_date), style = MaterialTheme.typography.titleMedium)
             }

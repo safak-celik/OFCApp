@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -382,7 +383,10 @@ private fun ComparisonRow(
     ours: Int,
     theirs: Int,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
+    Column(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "$label: $ours : $theirs" },
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(ours.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -631,7 +635,7 @@ private fun DetailMetric(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.semantics(mergeDescendants = true) {}
             .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.06f), MaterialTheme.shapes.small)
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingXS,

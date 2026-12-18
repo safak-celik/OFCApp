@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -124,6 +125,7 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackClubSelected
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
@@ -455,7 +457,7 @@ internal fun ClubSearchScreenContent(
                             if (state.clubs.isEmpty()) {
                                 ClubListSkeleton(stringResource(Res.string.club_search_loading))
                             } else {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                LoadingBar(modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -558,7 +560,11 @@ private fun FavoritesInfoItem(
     title: String,
     description: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS), verticalAlignment = Alignment.Top) {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+        verticalAlignment = Alignment.Top,
+    ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
@@ -732,7 +738,7 @@ private fun ClubSearchResultCard(
                     )
                 }
             } else if (summaryResult == null) {
-                LinearProgressIndicator(
+                LoadingBar(
                     modifier = Modifier.fillMaxWidth().padding(
                         horizontal = DimensionsImplementation.spacing.spacingM,
                         vertical = DimensionsImplementation.spacing.spacingXXS,

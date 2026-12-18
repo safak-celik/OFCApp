@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.SkeletonBlock
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -114,7 +114,7 @@ internal fun TeamHubScreen(
         when {
             // First load: placeholders in the shape of the team cards. Later refreshes and switching keep the list.
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
-            state.isLoading || state.isSwitching -> CircularProgressIndicator()
+            state.isLoading || state.isSwitching -> LoadingSpinner()
             state.hasError -> {
                 TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
             }

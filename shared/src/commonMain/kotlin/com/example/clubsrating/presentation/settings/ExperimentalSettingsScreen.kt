@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.settings_experimental_liquid_glass_description
@@ -33,7 +35,10 @@ fun ExperimentalSettingsScreen(
     ) {
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+                // The row is the switch for screen readers; title and description are its name.
+                modifier = Modifier
+                    .toggleable(value = isLiquidGlassEnabled, role = Role.Switch, onValueChange = onLiquidGlassEnabledChanged)
+                    .padding(DimensionsImplementation.spacing.spacingS),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
@@ -55,7 +60,7 @@ fun ExperimentalSettingsScreen(
                 }
                 Switch(
                     checked = isLiquidGlassEnabled,
-                    onCheckedChange = onLiquidGlassEnabledChanged,
+                    onCheckedChange = null,
                 )
             }
         }

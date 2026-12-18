@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,6 +80,7 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -198,7 +201,7 @@ private fun SearchStep(
     if (state.query.trim().length < 3) {
         HintText(stringResource(Res.string.team_reg_search_hint))
     }
-    if (state.isSearching) CircularProgressIndicator()
+    if (state.isSearching) LoadingSpinner()
     MessageText(state.message)
     state.results.forEach { club ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -238,7 +241,7 @@ private fun PlayerStep(
         )
         return
     }
-    if (state.isLoadingPlayers) CircularProgressIndicator()
+    if (state.isLoadingPlayers) LoadingSpinner()
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
@@ -299,7 +302,7 @@ private fun ConfirmStep(
         }
     }
     MessageText(state.message)
-    if (state.isBusy) CircularProgressIndicator()
+    if (state.isBusy) LoadingSpinner()
     PrimaryButton(
         text = stringResource(Res.string.team_reg_title),
         enabled = !state.isBusy,
@@ -335,7 +338,7 @@ private fun DisputeStep(
         singleLine = false,
     )
     MessageText(state.message)
-    if (state.isBusy) CircularProgressIndicator()
+    if (state.isBusy) LoadingSpinner()
     PrimaryButton(
         text = stringResource(Res.string.team_reg_dispute_send),
         enabled = !state.isBusy && state.disputeMessage.isNotBlank(),
@@ -375,7 +378,7 @@ private fun SummaryRow(
     label: String,
     value: String,
 ) {
-    Column {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
@@ -411,6 +414,7 @@ private fun MessageText(message: TeamRegistrationMessage?) {
                 TeamRegistrationMessage.ERROR -> Res.string.account_error
             },
         ),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodyMedium,
         color = if (isHint) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
         textAlign = TextAlign.Center,

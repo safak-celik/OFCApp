@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.PlayerSelectionCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
@@ -135,7 +135,7 @@ internal fun TeamInvitationsScreen(
             CreatedCodeCard(created = created, playerName = state.createdForPlayer, onDone = { onEvent(TeamInvitationsEvent.DismissCode) })
         }
         InvitationStatusMessages(state)
-        if (state.isLoading || state.isBusy) CircularProgressIndicator()
+        if (state.isLoading || state.isBusy) LoadingSpinner()
 
         val eaImport = state.eaImport
         if (eaImport != null) {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -164,7 +164,7 @@ internal fun AccountDeletionScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        if (state.isBusy) CircularProgressIndicator()
+        if (state.isBusy) LoadingSpinner()
         if (!state.isBusy && state.step == AccountDeletionStep.REVIEW && state.preview == null) {
             SecondaryButton(
                 text = stringResource(Res.string.common_retry),

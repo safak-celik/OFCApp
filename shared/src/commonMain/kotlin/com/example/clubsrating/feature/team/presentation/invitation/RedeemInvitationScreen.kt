@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +35,7 @@ import clubsrating.composeapp.generated.resources.team_redeem_too_many
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
@@ -133,7 +133,7 @@ internal fun RedeemInvitationScreen(
                 isError = true,
             )
         }
-        if (state.isBusy) CircularProgressIndicator()
+        if (state.isBusy) LoadingSpinner()
         PrimaryButton(
             text = stringResource(Res.string.team_redeem_submit),
             enabled = state.canSubmit,

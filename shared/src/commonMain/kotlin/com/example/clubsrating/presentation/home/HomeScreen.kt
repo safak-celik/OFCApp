@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +91,7 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackInvitation
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.LineChart
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.StatsSectionHeader
 import com.example.clubsrating.components.TwoPaneMinWidth
@@ -309,7 +309,7 @@ internal fun HomeScreenContent(
     ) { padding ->
         if (state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AppColors.PrimaryColor)
+                LoadingSpinner(color = AppColors.PrimaryColor)
             }
         } else {
             PullToRefreshBox(

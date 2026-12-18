@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import clubsrating.composeapp.generated.resources.lineup_editor_options
 import clubsrating.composeapp.generated.resources.lineup_editor_title
 import clubsrating.composeapp.generated.resources.lineup_preset_missing_players
 import clubsrating.composeapp.generated.resources.lineup_preset_save
+import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
@@ -89,7 +89,7 @@ internal fun LineupEditorScreen(
         verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
     ) {
         EditorTopRow(state, onEvent)
-        if (state.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.isSaving) LoadingBar(Modifier.fillMaxWidth())
         FormationRow(state, onEvent, onChooseFormation = { isChoosingFormation = true })
         if (state.missingPlayerNames.isNotEmpty()) {
             Text(

@@ -829,4 +829,9 @@
     <string name="a11y_trend_up">Eğilim yükseliyor</string>
     <string name="a11y_trend_flat">Eğilim sabit</string>
     <string name="a11y_trend_down">Eğilim düşüyor</string>
+    <string name="a11y_picker_hours">Saat</string>
+    <string name="a11y_picker_minutes">Dakika</string>
+    <string name="a11y_picker_next">Sonraki değer</string>
+    <string name="a11y_picker_previous">Önceki değer</string>
+    <string name="a11y_loading">Yükleniyor</string>
 </resources>
