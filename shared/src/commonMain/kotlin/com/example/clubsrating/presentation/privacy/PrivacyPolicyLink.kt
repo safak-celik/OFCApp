@@ -16,7 +16,7 @@ import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.utils.AppTextStyles
 import org.jetbrains.compose.resources.stringResource
 
-const val PRIVACY_POLICY_URL = "https://ofcapp.web.app/datenschutz/"
+const val PRIVACY_POLICY_URL = "https://clubsrating.web.app/datenschutz/"
 
 @Composable
 fun PrivacyPolicyTextLink(modifier: Modifier = Modifier) {

@@ -69,7 +69,7 @@ Version passen und für weitere Uploads entsprechend erhöht werden.
 
 Ein HTML-Entwurf liegt unter `privacy-site/datenschutz/index.html`. Firebase Hosting
 ist in `firebase.json` auf `privacy-site` konfiguriert; nach dem Deployment ist die
-vorgesehene URL `https://ofcapp.web.app/datenschutz/`. Die Veröffentlichung der
+vorgesehene URL `https://clubsrating.web.app/datenschutz/`. Die Veröffentlichung der
 Seite ist unabhängig vom App-Release.
 
 Die App verlinkt die Seite in den Einstellungen und im Analytics-Einwilligungsdialog.
