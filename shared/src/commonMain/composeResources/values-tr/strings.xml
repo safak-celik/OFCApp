@@ -247,12 +247,17 @@
     <string name="club_stats_stat_draws">Beraberlikler</string>
     <string name="club_stats_stat_losses">Mağlubiyetler</string>
     <string name="club_stats_recent_results_title">Son maç sonuçları</string>
+    <string name="club_stats_recent_form">Form</string>
+    <string name="club_stats_result_win_short">G</string>
+    <string name="club_stats_result_draw_short">B</string>
+    <string name="club_stats_result_loss_short">M</string>
     <string name="club_stats_recent_results_empty">Henüz maç yok</string>
     <string name="club_stats_recent_results_empty_desc">Bu maç türü için maç bulunamadı. Başka bir filtre seç veya sonuçları yeniden yükle.</string>
     <string name="club_stats_match_unknown_opponent">Bilinmeyen rakip (kulüp %1$s)</string>
     <string name="club_stats_match_time_unavailable">Tarih ve saat mevcut değil</string>
     <string name="club_match_details">Maç istatistikleri</string>
     <string name="club_match_close">Kapat</string>
+    <string name="club_match_view_club">Kulübü gör</string>
     <string name="club_match_team_comparison">Takımlar</string>
     <string name="club_match_our_players">%1$s</string>
     <string name="club_match_opponent_players">%1$s</string>
