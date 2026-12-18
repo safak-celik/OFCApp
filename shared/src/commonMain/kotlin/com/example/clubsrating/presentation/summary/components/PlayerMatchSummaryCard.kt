@@ -46,12 +46,12 @@ import clubsrating.composeapp.generated.resources.player_ratings_vote_count
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.summary.details.IndividualRatingUi
-import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.formatOneDecimal
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
+import com.example.clubsrating.utils.ratingColor
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -304,13 +304,6 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
             }
         }
     }
-}
-
-@Composable
-private fun ratingColor(rating: Double): Color = when {
-    rating >= 8.0 -> AppColors.PrimaryColor
-    rating >= 5.0 -> AppColors.WarningColor
-    else -> AppColors.ErrorColor
 }
 
 @ComponentPreviews
