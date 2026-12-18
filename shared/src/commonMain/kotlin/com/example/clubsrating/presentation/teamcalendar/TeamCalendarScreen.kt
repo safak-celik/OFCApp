@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -74,6 +72,7 @@ import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.error.description
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
+import com.example.clubsrating.presentation.teamcalendar.components.CalendarEventSkeleton
 import com.example.clubsrating.presentation.teamcalendar.components.TeamCalendarEventCard
 import com.example.clubsrating.presentation.teamcalendar.components.TeamCalendarEventItem
 import com.example.clubsrating.presentation.teamcalendar.components.TeamCalendarParticipantsDialog
@@ -333,12 +332,7 @@ private fun TeamCalendarEventList(
     ) {
         if (isLoading) {
             item(key = "loading") {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingL),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
+                CalendarEventSkeleton()
             }
         }
         if (loadError != null) {

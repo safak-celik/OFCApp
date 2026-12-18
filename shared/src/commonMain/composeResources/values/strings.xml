@@ -577,6 +577,7 @@
     <string name="calendar_empty_title">Noch keine Termine</string>
     <string name="calendar_empty_description">Sobald ein Host ein Event erstellt, kannst du hier zu- oder absagen.</string>
     <string name="calendar_load_error">Termine konnten nicht geladen werden.</string>
+    <string name="calendar_loading">Termine werden geladen …</string>
     <string name="calendar_notification_team_unavailable">Die Mannschaft konnte nicht geöffnet werden. Prüfe deine Mitgliedschaft und Internetverbindung.</string>
     <string name="calendar_notification_event_unavailable">Der Termin ist nicht verfügbar oder konnte nicht geladen werden.</string>
     <string name="calendar_invalid_date">Wähle einen Tag zwischen heute und sechs Monaten im Voraus.</string>

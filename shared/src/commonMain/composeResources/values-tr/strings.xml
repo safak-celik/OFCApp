@@ -530,6 +530,7 @@
     <string name="calendar_empty_title">Henüz etkinlik yok</string>
     <string name="calendar_empty_description">Bir yönetici etkinlik oluşturduğunda buradan katılım durumunu bildirebilirsin.</string>
     <string name="calendar_load_error">Etkinlikler yüklenemedi.</string>
+    <string name="calendar_loading">Etkinlikler yükleniyor …</string>
     <string name="calendar_notification_team_unavailable">Takım açılamadı. Üyeliğini ve internet bağlantını kontrol et.</string>
     <string name="calendar_notification_event_unavailable">Etkinlik mevcut değil veya yüklenemedi.</string>
     <string name="calendar_invalid_date">Bugün ile altı ay sonrası arasında bir gün seç.</string>

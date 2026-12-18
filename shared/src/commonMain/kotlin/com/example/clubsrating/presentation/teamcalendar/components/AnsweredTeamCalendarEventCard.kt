@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.calendar_event_details
@@ -27,7 +28,6 @@ import clubsrating.composeapp.generated.resources.calendar_response_declined
 import clubsrating.composeapp.generated.resources.calendar_time
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.dimensions.DimensionsImplementation
-import com.example.clubsrating.dimensions.VerticalSpacerXXS
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventUiModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarResponse
 import com.example.clubsrating.presentation.teamcalendar.TeamCalendarPreviewData
@@ -59,27 +59,32 @@ fun AnsweredTeamCalendarEventCard(
             horizontalArrangement = Arrangement.spacedBy(spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            CalendarDateBlock(
+                date = event.date,
+                tint = if (accepted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                size = 48.dp,
+            )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         imageVector = event.type.icon(),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
                     )
                     Text(
                         calendarEventTypeLabel(event.type),
                         style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
                 }
-                VerticalSpacerXXS()
                 Text(
                     "${calendarEventDateLabel(event.date, today)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
                     style = MaterialTheme.typography.bodyMedium,

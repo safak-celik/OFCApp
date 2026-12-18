@@ -565,6 +565,7 @@
     <string name="calendar_empty_title">No events yet</string>
     <string name="calendar_empty_description">Once a host creates an event, you can accept or decline here.</string>
     <string name="calendar_load_error">Events could not be loaded.</string>
+    <string name="calendar_loading">Loading events …</string>
     <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
     <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>
     <string name="calendar_invalid_date">Choose a day between today and six months from now.</string>
