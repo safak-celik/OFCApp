@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "1977106101-n7t75vnv2078h0r7v2j122n3uihbvd1d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.safakcelik.ctrapp",
+            "certificate_hash": "5cfacdeda307569304905d7e0126d24ce88a73d2"
+          }
+        },
+        {
           "client_id": "1977106101-a66er57lc98rljh8pgf1ietkk015nlg8.apps.googleusercontent.com",
           "client_type": 3
         }

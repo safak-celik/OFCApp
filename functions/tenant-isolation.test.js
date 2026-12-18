@@ -247,6 +247,21 @@ rules("a POTD vote for oneself is rejected", async () => {
 const rating = `${clubA}/poll_rounds/poll1/user_ratings/Sam`;
 const rate = (ratings) => ({ voterName: "Sam", ratings });
 
+rules("a ballot may carry its time, as a whole number and a short text", async () => {
+  await allowed("PATCH", rating, memberA, { ...rate({ Alex: 7 }), createdAt: 1_700_000_000_000, createdAtFormatted: "2026-12-18T14:35:12.000Z" });
+});
+
+for (const [what, extra] of Object.entries({
+  "a time that is not a number": { createdAt: "yesterday" },
+  "a time as a decimal number": { createdAt: 1.5 },
+  "a formatted time that is not a text": { createdAtFormatted: 12345 },
+  "a formatted time longer than 64 characters": { createdAtFormatted: "x".repeat(65) },
+})) {
+  rules(`a ballot with ${what} is refused`, async () => {
+    await denied("PATCH", rating, memberA, { ...rate({ Alex: 7 }), ...extra });
+  });
+}
+
 rules("a member can rate any of the other participants from 1 to 10", async () => {
   await allowed("PATCH", rating, memberA, rate({ Alex: 1, Kim: 10, Robin: 5 }));
 });
@@ -406,4 +421,21 @@ rules("a host cannot create an event with invented reactions", async () => {
 
 rules("a member cannot create an event", async () => {
   await denied("PATCH", newEvent, memberA, { ...eventData({ likes: ["Sam"] }), createdByUserId: "Sam" });
+});
+
+// Feedback: the player name has to be the member's own
+
+const feedback = (extra = {}) => ({
+  designRating: 4, functionalityRating: 5, overallRating: 4, wishes: "Mehr Statistiken", wishesLength: 16,
+  submittedAtMs: 1_700_000_000_000, installedAtMs: 1_690_000_000_000, clubKey: A, uid: "member-a", ...extra,
+});
+
+rules("a member can send feedback under their own player name or without one", async () => {
+  await allowed("PATCH", `${clubA}/app_feedback/own-name`, memberA, feedback({ playerName: "Sam" }));
+  await allowed("PATCH", `${clubA}/app_feedback/no-name`, memberA, feedback());
+});
+
+rules("feedback cannot be sent under the name of a teammate", async () => {
+  await denied("PATCH", `${clubA}/app_feedback/other-name`, memberA, feedback({ playerName: "Alex" }));
+  await denied("PATCH", `${clubA}/app_feedback/empty-name`, memberA, feedback({ playerName: "" }));
 });

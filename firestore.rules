@@ -195,6 +195,9 @@ service cloud.firestore {
                         && request.resource.data.keys().hasOnly(['ratings', 'voterName', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.voterName is string
                         && request.resource.data.voterName == currentPlayerName(clubId)
+                        && request.resource.data.get('createdAt', 0) is int
+                        && request.resource.data.get('createdAtFormatted', '') is string
+                        && request.resource.data.get('createdAtFormatted', '').size() <= 64
                         && isWritableCurrentPollRound(clubId, pollId)
                         && hasValidRatings(clubId);
                     // A cast ballot is final: nobody removes a single one, hosts included. Removing one and comparing the
@@ -255,7 +258,7 @@ service cloud.firestore {
                     && request.resource.data.uid == request.auth.uid
                     && (
                         !('playerName' in request.resource.data)
-                        || request.resource.data.playerName is string
+                        || request.resource.data.playerName == currentPlayerName(clubId)
                     );
                 allow update, delete: if false;
             }

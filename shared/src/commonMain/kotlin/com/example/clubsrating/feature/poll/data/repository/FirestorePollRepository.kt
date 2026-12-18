@@ -145,11 +145,13 @@ class FirestorePollRepository : PollRepository {
 
     private suspend fun loadPublishedRatings(): List<PlayerRatingEntry> = resultsCollection.get().documents.flatMap(::ratingEntriesOf)
 
-    private fun ratingEntriesOf(document: DocumentSnapshot): List<PlayerRatingEntry> = publishedRatingEntries(
-        pollId = document.id,
-        createdAtMs = document.get<Long?>("createdAt") ?: 0L,
-        ratingsByPlayer = document.get<Map<String, List<Long>>>("ratings"),
-    )
+    private fun ratingEntriesOf(document: DocumentSnapshot): List<PlayerRatingEntry> = entriesOrNone {
+        publishedRatingEntries(
+            pollId = document.id,
+            createdAtMs = document.get<Long?>("createdAt") ?: 0L,
+            ratingsByPlayer = document.get<Map<String, List<Long>>>("ratings"),
+        )
+    }
 
     override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots.guardTeamSessionSnapshots()
         .map { snapshot ->
