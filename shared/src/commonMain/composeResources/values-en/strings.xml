@@ -320,6 +320,7 @@
     <string name="club_compare_select">Select two teams to compare.</string>
     <string name="club_compare_start">Compare</string>
     <string name="club_compare_leading">Leading</string>
+    <string name="club_compare_categories_led">Categories led</string>
     <string name="club_compare_load_error">Could not load statistics.</string>
     <string name="club_compare_loading">Loading statistics…</string>
     <string name="club_search_favorites_info_open">Open information about favorites</string>

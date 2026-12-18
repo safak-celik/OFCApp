@@ -328,6 +328,7 @@
     <string name="club_compare_select">Wähle zwei Mannschaften für den Vergleich aus.</string>
     <string name="club_compare_start">Vergleichen</string>
     <string name="club_compare_leading">Führend</string>
+    <string name="club_compare_categories_led">Kategorien vorne</string>
     <string name="club_compare_load_error">Statistiken konnten nicht geladen werden.</string>
     <string name="club_compare_loading">Statistiken werden geladen …</string>
     <string name="club_search_favorites_info_open">Informationen zu Favoriten öffnen</string>

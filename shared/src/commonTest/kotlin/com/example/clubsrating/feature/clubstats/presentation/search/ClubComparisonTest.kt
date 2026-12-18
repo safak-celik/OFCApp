@@ -139,4 +139,20 @@ class ClubComparisonTest {
         val nearlyEqual = ClubStats("Third", 1_000, 500, 200, 300, goalsConceded = 1_004)
         assertEquals(ComparisonWinner.NEITHER, compareClubStats(first, nearlyEqual).concededPerMatch)
     }
+
+    @Test
+    fun theLeadsOfEachClubAreCounted() {
+        val comparison = ClubComparison(
+            currentDivision = ComparisonWinner.FIRST,
+            bestDivision = ComparisonWinner.NEITHER,
+            rank = ComparisonWinner.FIRST,
+            winRate = ComparisonWinner.SECOND,
+            recentWinRate = ComparisonWinner.FIRST,
+            goalsPerMatch = ComparisonWinner.SECOND,
+            concededPerMatch = ComparisonWinner.NEITHER,
+        )
+
+        assertEquals(3, comparison.firstLeads)
+        assertEquals(2, comparison.secondLeads)
+    }
 }
