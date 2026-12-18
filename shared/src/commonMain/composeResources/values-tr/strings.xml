@@ -257,6 +257,9 @@
     <string name="club_stats_match_time_unavailable">Tarih ve saat mevcut değil</string>
     <string name="club_match_details">Maç istatistikleri</string>
     <string name="club_match_close">Kapat</string>
+    <string name="club_match_result_win">Galibiyet</string>
+    <string name="club_match_result_draw">Beraberlik</string>
+    <string name="club_match_result_loss">Mağlubiyet</string>
     <string name="club_match_view_club">Kulübü gör</string>
     <string name="club_match_team_comparison">Takımlar</string>
     <string name="club_match_our_players">%1$s</string>

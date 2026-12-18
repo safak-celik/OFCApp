@@ -257,6 +257,9 @@
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
     <string name="club_match_close">Close</string>
+    <string name="club_match_result_win">Win</string>
+    <string name="club_match_result_draw">Draw</string>
+    <string name="club_match_result_loss">Loss</string>
     <string name="club_match_view_club">View club</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>

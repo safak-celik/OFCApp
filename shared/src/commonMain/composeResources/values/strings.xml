@@ -265,6 +265,9 @@
     <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_match_details">Spielstatistik</string>
     <string name="club_match_close">Schließen</string>
+    <string name="club_match_result_win">Sieg</string>
+    <string name="club_match_result_draw">Unentschieden</string>
+    <string name="club_match_result_loss">Niederlage</string>
     <string name="club_match_view_club">Verein ansehen</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>

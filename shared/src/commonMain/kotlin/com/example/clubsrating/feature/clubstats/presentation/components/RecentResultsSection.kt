@@ -389,7 +389,7 @@ private fun RecentResultsEmptyPreview() {
     AppPreview { EmptyLastResultComponent(onRetry = {}) }
 }
 
-private fun MatchResult.defaultResultColor(): Color = when (this) {
+internal fun MatchResult.defaultResultColor(): Color = when (this) {
     MatchResult.WIN -> AppColors.PrimaryColor
     MatchResult.LOSS -> AppColors.ErrorColor
     MatchResult.DRAW -> AppColors.WarningColor
