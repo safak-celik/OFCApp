@@ -3,6 +3,7 @@ package com.example.clubsrating.config
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.domain.repository.AppConfigRepository
 import com.example.clubsrating.domain.usecase.config.CheckAppStatusUseCase
+import com.example.clubsrating.domain.usecase.config.CheckForceUpdateUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 class AppConfigViewModelTest {
     private val store = ViewModelStore()
     private var status: Result<Boolean> = Result.success(true)
+    private var minimumVersion: Result<String> = Result.success("")
     private var checks = 0
     private var answerGate: CompletableDeferred<Unit>? = null
 
@@ -49,9 +51,14 @@ class AppConfigViewModelTest {
                 return status
             }
 
+            override suspend fun loadMinimumAppVersion(): Result<String> = minimumVersion
+
             override suspend fun loadDynamicClubConfig(forceRefresh: Boolean) = error("Not used")
         }
-        val viewModel = AppConfigViewModel(CheckAppStatusUseCase(repository)).also { store.put("config", it) }
+        val viewModel = AppConfigViewModel(
+            CheckAppStatusUseCase(repository),
+            CheckForceUpdateUseCase(repository, installedVersion = INSTALLED_VERSION),
+        ).also { store.put("config", it) }
         try {
             block(viewModel)
         } finally {
@@ -144,5 +151,53 @@ class AppConfigViewModelTest {
         runCurrent()
         assertEquals(1, checks)
         assertFalse(it.state.isAppActive)
+    }
+
+    @Test
+    fun noUpdateIsRequiredWithoutAMinimumVersion() = monitoringTest {
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        runCurrent()
+        assertFalse(it.state.isUpdateRequired)
+    }
+
+    @Test
+    fun anOutdatedAppIsAskedToUpdate() = monitoringTest {
+        minimumVersion = Result.success("2.11.0")
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        runCurrent()
+        assertTrue(it.state.isUpdateRequired)
+    }
+
+    @Test
+    fun anAppWithTheMinimumVersionIsNotAskedToUpdate() = monitoringTest {
+        minimumVersion = Result.success(INSTALLED_VERSION)
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        runCurrent()
+        assertFalse(it.state.isUpdateRequired)
+    }
+
+    @Test
+    fun noUpdateIsForcedWhenTheMinimumVersionCannotBeLoaded() = monitoringTest {
+        minimumVersion = Result.failure(IllegalStateException("offline"))
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        runCurrent()
+        assertFalse(it.state.isLoading)
+        assertFalse(it.state.isUpdateRequired)
+    }
+
+    @Test
+    fun theUpdateRequirementEndsWhenTheMinimumVersionIsLowered() = monitoringTest {
+        minimumVersion = Result.success("2.11.0")
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        runCurrent()
+        assertTrue(it.state.isUpdateRequired)
+
+        minimumVersion = Result.success("")
+        advanceTimeBy(10.minutes + 1.seconds)
+        assertFalse(it.state.isUpdateRequired)
+    }
+
+    private companion object {
+        const val INSTALLED_VERSION = "2.10.0"
     }
 }

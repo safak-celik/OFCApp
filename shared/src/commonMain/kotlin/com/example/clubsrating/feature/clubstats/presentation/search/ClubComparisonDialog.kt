@@ -2,23 +2,25 @@ package com.example.clubsrating.feature.clubstats.presentation.search
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
+import clubsrating.composeapp.generated.resources.club_compare_categories_led
 import clubsrating.composeapp.generated.resources.club_compare_leading
 import clubsrating.composeapp.generated.resources.club_compare_load_error
 import clubsrating.composeapp.generated.resources.club_compare_loading
@@ -74,6 +77,7 @@ import com.example.clubsrating.feature.clubstats.presentation.components.EaStale
 import com.example.clubsrating.feature.clubstats.presentation.components.divisionCrest
 import com.example.clubsrating.feature.clubstats.presentation.components.divisionName
 import com.example.clubsrating.feature.clubstats.presentation.components.formatTwoDecimals
+import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.cardContainerColor
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ScreenPreviews
@@ -110,7 +114,10 @@ private fun ColumnScope.ClubComparisonDialogContent(
     state: ClubSearchViewState,
     onEvent: (ClubSearchEvent) -> Unit,
 ) {
-    ComparisonHeader(state.comparisonClubs.takeIf { state.comparisonStarted }.orEmpty()) {
+    ComparisonHeader(
+        clubs = state.comparisonClubs.takeIf { state.comparisonStarted }.orEmpty(),
+        comparison = state.clubComparison(),
+    ) {
         onEvent(ClubSearchEvent.CloseComparison)
     }
     if (state.comparisonStarted && state.comparisonClubs.size == 2) {
@@ -123,6 +130,7 @@ private fun ColumnScope.ClubComparisonDialogContent(
 @Composable
 private fun ComparisonHeader(
     clubs: List<ClubDefinition>,
+    comparison: ClubComparison?,
     onDismiss: () -> Unit,
 ) {
     AppGlassSurface(
@@ -135,8 +143,10 @@ private fun ComparisonHeader(
     ) {
         Column(
             modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingS,
-                vertical = DimensionsImplementation.spacing.spacingXS,
+                start = DimensionsImplementation.spacing.spacingS,
+                end = DimensionsImplementation.spacing.spacing3XS,
+                top = DimensionsImplementation.spacing.spacing3XS,
+                bottom = DimensionsImplementation.spacing.spacingS,
             ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
@@ -151,23 +161,38 @@ private fun ComparisonHeader(
                 }
             }
             if (clubs.size == 2) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(end = DimensionsImplementation.spacing.spacingXS),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                ) {
                     Text(
                         clubs[0].displayName,
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        "vs",
-                        modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXS),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (comparison != null && comparison.firstLeads + comparison.secondLeads > 0) {
+                            Text(
+                                "${comparison.firstLeads} : ${comparison.secondLeads}",
+                                style = AppTextStyles.displaySmallBlack(),
+                            )
+                            Text(
+                                stringResource(Res.string.club_compare_categories_led),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        } else {
+                            Text("vs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
                     Text(
                         clubs[1].displayName,
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -266,44 +291,67 @@ private fun ColumnScope.ComparisonContent(
                 )
             }
         }
-        DivisionRow(
-            stringResource(Res.string.club_stats_current_division),
-            first?.currentDivision,
-            second?.currentDivision,
-            comparison?.currentDivision,
-        )
-        DivisionRow(stringResource(Res.string.club_stats_best_division), first?.bestDivision, second?.bestDivision, comparison?.bestDivision)
-        ComparisonRow(
-            stringResource(Res.string.club_stats_stat_rank),
-            first?.leaderboardRank,
-            second?.leaderboardRank,
-            comparison?.rank,
-        )
-        ComparisonRow(stringResource(Res.string.club_stats_stat_matches), first?.totalMatches, second?.totalMatches)
-        ComparisonRow(
-            label = stringResource(Res.string.club_stats_stat_win_rate),
-            first = first?.let(::comparisonWinRate)?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
-            second = second?.let(::comparisonWinRate)?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
-            winner = comparison?.winRate,
-        )
-        ComparisonRow(
-            label = stringResource(Res.string.club_compare_recent_win_rate),
-            first = firstRecent?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
-            second = secondRecent?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
-            winner = comparison?.recentWinRate,
-        )
-        ComparisonRow(
-            label = stringResource(Res.string.club_stats_stat_goals_per_match),
-            first = first?.averageGoalsPerMatch?.formatTwoDecimals() ?: unavailable,
-            second = second?.averageGoalsPerMatch?.formatTwoDecimals() ?: unavailable,
-            winner = comparison?.goalsPerMatch,
-        )
-        ComparisonRow(
-            label = stringResource(Res.string.club_stats_stat_goals_conceded_per_match),
-            first = first?.averageGoalsConcededPerMatch?.formatTwoDecimals() ?: unavailable,
-            second = second?.averageGoalsConcededPerMatch?.formatTwoDecimals() ?: unavailable,
-            winner = comparison?.concededPerMatch,
-        )
+        // One card with all figures and thin lines between them instead of a card with two cards for every row.
+        AppGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            legacyContainerColor = cardContainerColor(),
+            legacyBorder = null,
+            glassContainerColor = appCardContainerColor(),
+        ) {
+            Column {
+                DivisionRow(
+                    stringResource(Res.string.club_stats_current_division),
+                    first?.currentDivision,
+                    second?.currentDivision,
+                    comparison?.currentDivision,
+                )
+                ComparisonDivider()
+                DivisionRow(
+                    stringResource(Res.string.club_stats_best_division),
+                    first?.bestDivision,
+                    second?.bestDivision,
+                    comparison?.bestDivision,
+                )
+                ComparisonDivider()
+                ComparisonRow(
+                    stringResource(Res.string.club_stats_stat_rank),
+                    first?.leaderboardRank,
+                    second?.leaderboardRank,
+                    comparison?.rank,
+                )
+                ComparisonDivider()
+                ComparisonRow(stringResource(Res.string.club_stats_stat_matches), first?.totalMatches, second?.totalMatches)
+                ComparisonDivider()
+                ComparisonRow(
+                    label = stringResource(Res.string.club_stats_stat_win_rate),
+                    first = first?.let(::comparisonWinRate)?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
+                    second = second?.let(::comparisonWinRate)?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
+                    winner = comparison?.winRate,
+                )
+                ComparisonDivider()
+                ComparisonRow(
+                    label = stringResource(Res.string.club_compare_recent_win_rate),
+                    first = firstRecent?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
+                    second = secondRecent?.let { "${it.formatTwoDecimals()}%" } ?: unavailable,
+                    winner = comparison?.recentWinRate,
+                )
+                ComparisonDivider()
+                ComparisonRow(
+                    label = stringResource(Res.string.club_stats_stat_goals_per_match),
+                    first = first?.averageGoalsPerMatch?.formatTwoDecimals() ?: unavailable,
+                    second = second?.averageGoalsPerMatch?.formatTwoDecimals() ?: unavailable,
+                    winner = comparison?.goalsPerMatch,
+                )
+                ComparisonDivider()
+                ComparisonRow(
+                    label = stringResource(Res.string.club_stats_stat_goals_conceded_per_match),
+                    first = first?.averageGoalsConcededPerMatch?.formatTwoDecimals() ?: unavailable,
+                    second = second?.averageGoalsConcededPerMatch?.formatTwoDecimals() ?: unavailable,
+                    winner = comparison?.concededPerMatch,
+                )
+            }
+        }
     }
 }
 
@@ -357,37 +405,42 @@ private fun ComparisonTeamStatus(
 }
 
 @Composable
+private fun ComparisonDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+}
+
+@Composable
 private fun DivisionRow(
     label: String,
     first: ClubDivision?,
     second: ClubDivision?,
     winner: ComparisonWinner?,
 ) {
-    AppGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = cardContainerColor(),
-        legacyBorder = null,
-        glassContainerColor = appCardContainerColor(),
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = DimensionsImplementation.spacing.spacingXXS,
+            vertical = DimensionsImplementation.spacing.spacingXXS,
+        ),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingS,
-                vertical = DimensionsImplementation.spacing.spacingXXS,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DivisionValue(label, first, winner == ComparisonWinner.FIRST, Alignment.Center, Modifier.weight(0.75f))
-            Text(
-                label,
-                modifier = Modifier.weight(1.5f).padding(horizontal = DimensionsImplementation.spacing.spacingM),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            DivisionValue(label, second, winner == ComparisonWinner.SECOND, Alignment.Center, Modifier.weight(0.75f))
-        }
+        DivisionValue(label, first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
+        ComparisonLabel(label, Modifier.weight(1.5f))
+        DivisionValue(label, second, winner == ComparisonWinner.SECOND, Modifier.weight(1f))
     }
+}
+
+@Composable
+private fun ComparisonLabel(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        label,
+        modifier = modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXS),
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -395,35 +448,23 @@ private fun DivisionValue(
     label: String,
     division: ClubDivision?,
     highlight: Boolean,
-    alignment: Alignment,
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    val style = appDesignStyle()
-    AppGlassSurface(
+    Box(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
-        shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = if (highlight) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
-        } else {
-            cardContainerColor()
-        },
-        legacyBorder = if (highlight) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-        } else {
-            null
-        },
-        glassContainerColor = if (highlight) {
-            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
-        } else {
-            appCardContainerColor()
-        },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(modifier = Modifier.fillMaxSize().padding(DimensionsImplementation.spacing.spacing3XS), contentAlignment = alignment) {
+        Box(
+            modifier = Modifier
+                .size(DIVISION_TILE_SIZE)
+                .then(if (highlight) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
             Image(
                 painter = painterResource(divisionCrest(division)),
                 contentDescription = "$label: ${divisionName(division)}",
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(40.dp),
             )
         }
     }
@@ -447,33 +488,20 @@ private fun ComparisonRow(
     second: String,
     winner: ComparisonWinner? = null,
 ) {
-    AppGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = cardContainerColor(),
-        legacyBorder = null,
-        glassContainerColor = appCardContainerColor(),
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = DimensionsImplementation.spacing.spacingXXS,
+            vertical = DimensionsImplementation.spacing.spacingXS,
+        ),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingXXS,
-                vertical = DimensionsImplementation.spacing.spacingXXS,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
-            Text(
-                label,
-                modifier = Modifier.weight(1.5f).padding(horizontal = DimensionsImplementation.spacing.spacingXS),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ComparisonValue(second, winner == ComparisonWinner.SECOND, Modifier.weight(1f))
-        }
+        ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
+        ComparisonLabel(label, Modifier.weight(1.5f))
+        ComparisonValue(second, winner == ComparisonWinner.SECOND, Modifier.weight(1f))
     }
 }
 
+/** The leading value gets a soft pill in the primary colour; the other one stays plain. */
 @Composable
 private fun ComparisonValue(
     value: String,
@@ -481,39 +509,45 @@ private fun ComparisonValue(
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    val style = appDesignStyle()
-    AppGlassSurface(
+    Box(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
-        shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = if (highlight) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
-        } else {
-            cardContainerColor()
-        },
-        legacyBorder = if (highlight) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-        } else {
-            null
-        },
-        glassContainerColor = if (highlight) {
-            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
-        } else {
-            appCardContainerColor()
-        },
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             value,
-            modifier = Modifier.fillMaxSize().padding(
-                horizontal = DimensionsImplementation.spacing.spacing3XS,
-                vertical = DimensionsImplementation.spacing.spacingXXS,
-            ),
+            modifier = Modifier
+                .then(
+                    if (highlight) {
+                        Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), CircleShape)
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingXS,
+                    vertical = DimensionsImplementation.spacing.spacing3XS,
+                ),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleSmall,
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
         )
     }
 }
+
+/** The comparison of the two selected clubs, once both have loaded. */
+private fun ClubSearchViewState.clubComparison(): ClubComparison? {
+    if (!comparisonStarted || comparisonClubs.size != 2) return null
+    val keys = comparisonClubs.map { it.comparisonKey() }
+    val first = comparisonResults[keys[0]]?.getOrNull() ?: return null
+    val second = comparisonResults[keys[1]]?.getOrNull() ?: return null
+    val firstRecent = comparisonRecentResults[keys[0]]?.getOrNull()?.results?.let(::recentWinRate)
+    val secondRecent = comparisonRecentResults[keys[1]]?.getOrNull()?.results?.let(::recentWinRate)
+    return compareClubStats(first, second, firstRecent, secondRecent)
+}
+
+private val DIVISION_TILE_SIZE = 48.dp
 
 private fun ClubDefinition.comparisonKey(): String = ClubDefinition.eaSearchKey(platform, eaClubId)
 

@@ -1,31 +1,42 @@
 package com.example.clubsrating.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
 import com.example.clubsrating.dimensions.DimensionsImplementation
+import com.example.clubsrating.utils.LocalLiquidGlassEnabled
+import com.example.clubsrating.utils.preview.AppPreview
+import com.example.clubsrating.utils.preview.ComponentPreviews
 import org.jetbrains.compose.resources.stringResource
 
+/** An inline hint with one action: an icon, the message and a pill button, plus a close button with a full-size touch target. */
 @Composable
 internal fun NotificationBanner(
     message: String,
@@ -34,33 +45,84 @@ internal fun NotificationBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     shadowElevation: Dp = 8.dp,
+    icon: ImageVector = Icons.Outlined.Notifications,
 ) {
-    Surface(
+    val spacing = DimensionsImplementation.spacing
+    val primary = MaterialTheme.colorScheme.primary
+    val isGlass = LocalLiquidGlassEnabled.current
+    val style = appDesignStyle()
+    AppGlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shadowElevation = shadowElevation,
+        legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        legacyBorder = null,
+        contentColor = if (isGlass) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer,
+        glassContainerColor = lerp(appCardContainerColor(), primary, 0.14f),
     ) {
-        Column(
-            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+        Row(
+            modifier = Modifier.padding(start = spacing.spacingS, top = spacing.spacingXS, bottom = spacing.spacingXS),
+            horizontalArrangement = Arrangement.spacedBy(spacing.spacingXS),
+            verticalAlignment = Alignment.Top,
         ) {
-            Row(verticalAlignment = Alignment.Top) {
+            Box(
+                modifier = Modifier.size(36.dp).background(primary.copy(alpha = 0.15f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = primary, modifier = Modifier.size(20.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
+            ) {
                 Text(
                     message,
-                    modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacing3XS),
+                    modifier = Modifier.padding(top = spacing.spacing3XS),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close))
-                }
+                Text(
+                    text = actionLabel,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(primary)
+                        .drawBehind { style.primaryButtonGlossBrush?.let { drawRect(it) } }
+                        .clickable(role = Role.Button, onClick = onAction)
+                        .padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             }
-            Text(
-                text = actionLabel,
-                modifier = Modifier.clickable(role = Role.Button, onClick = onAction),
-                style = MaterialTheme.typography.labelLarge,
-                textDecoration = TextDecoration.Underline,
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close), modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun NotificationBannerPreview() {
+    AppPreview {
+        NotificationBanner(
+            message = "Eine Umfrage läuft gerade. Noch 4:43 Minuten, um abzustimmen.",
+            actionLabel = "Jetzt abstimmen",
+            onAction = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun NotificationBannerGlassPreview() {
+    AppPreview {
+        androidx.compose.runtime.CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
+            NotificationBanner(
+                message = "Du hast 3 offene Terminanfragen.",
+                actionLabel = "Zum Kalender",
+                onAction = {},
+                onDismiss = {},
             )
         }
     }

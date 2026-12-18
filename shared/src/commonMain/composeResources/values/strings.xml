@@ -235,7 +235,6 @@
     <string name="club_stats_stat_matches">Spiele</string>
     <string name="club_stats_stat_rank">Top Platzierung </string>
     <string name="club_stats_current_division">Aktuelle Liga</string>
-    <string name="club_stats_current_season">Aktuelle Saison</string>
     <string name="club_stats_best_division">Höchste erreichte Liga</string>
     <string name="club_stats_best_playoff_division">Beste Playoff-Division</string>
     <string name="club_stats_division_elite">Elite</string>
@@ -248,6 +247,7 @@
     <string name="club_compare_recent_results_error">Letzte Spiele konnten nicht geladen werden.</string>
     <string name="club_stats_stat_goals_scored">Tore</string>
     <string name="club_stats_stat_goals_conceded">Gegentore</string>
+    <string name="club_stats_stat_goal_difference">Tordifferenz</string>
     <string name="club_stats_stat_goals_per_match">Tore / Spiel</string>
     <string name="club_stats_stat_goals_conceded_per_match">Gegentore / Spiel</string>
     <string name="club_stats_stat_unavailable">—</string>
@@ -255,12 +255,20 @@
     <string name="club_stats_stat_draws">Remis</string>
     <string name="club_stats_stat_losses">Niederlagen</string>
     <string name="club_stats_recent_results_title">Letzte Spielergebnisse</string>
+    <string name="club_stats_recent_form">Form</string>
+    <string name="club_stats_result_win_short">S</string>
+    <string name="club_stats_result_draw_short">U</string>
+    <string name="club_stats_result_loss_short">N</string>
     <string name="club_stats_recent_results_empty">Noch keine Spiele</string>
     <string name="club_stats_recent_results_empty_desc">Für diesen Spieltyp wurden keine Spiele gefunden. Wähle einen anderen Filter oder lade die Ergebnisse erneut.</string>
     <string name="club_stats_match_unknown_opponent">Unbekannter Gegner (Club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_match_details">Spielstatistik</string>
     <string name="club_match_close">Schließen</string>
+    <string name="club_match_result_win">Sieg</string>
+    <string name="club_match_result_draw">Unentschieden</string>
+    <string name="club_match_result_loss">Niederlage</string>
+    <string name="club_match_view_club">Verein ansehen</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
     <string name="club_match_opponent_players">%1$s</string>
@@ -320,6 +328,7 @@
     <string name="club_compare_select">Wähle zwei Mannschaften für den Vergleich aus.</string>
     <string name="club_compare_start">Vergleichen</string>
     <string name="club_compare_leading">Führend</string>
+    <string name="club_compare_categories_led">Kategorien vorne</string>
     <string name="club_compare_load_error">Statistiken konnten nicht geladen werden.</string>
     <string name="club_compare_loading">Statistiken werden geladen …</string>
     <string name="club_search_favorites_info_open">Informationen zu Favoriten öffnen</string>
@@ -425,6 +434,12 @@
     <string name="player_ratings_chart_point_date">Datum: %1$s</string>
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
+    <string name="player_ratings_max_rating">/ 10</string>
+    <string name="player_ratings_excluded_votes">Nicht gewertet</string>
+    <plurals name="player_ratings_vote_count">
+        <item quantity="one">%1$d Stimme</item>
+        <item quantity="other">%1$d Stimmen</item>
+    </plurals>
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>
     <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
     <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
@@ -563,6 +578,7 @@
     <string name="calendar_empty_title">Noch keine Termine</string>
     <string name="calendar_empty_description">Sobald ein Host ein Event erstellt, kannst du hier zu- oder absagen.</string>
     <string name="calendar_load_error">Termine konnten nicht geladen werden.</string>
+    <string name="calendar_loading">Termine werden geladen …</string>
     <string name="calendar_notification_team_unavailable">Die Mannschaft konnte nicht geöffnet werden. Prüfe deine Mitgliedschaft und Internetverbindung.</string>
     <string name="calendar_notification_event_unavailable">Der Termin ist nicht verfügbar oder konnte nicht geladen werden.</string>
     <string name="calendar_invalid_date">Wähle einen Tag zwischen heute und sechs Monaten im Voraus.</string>
@@ -824,6 +840,10 @@
     <string name="settings_section_help">Hilfe</string>
     <string name="a11y_back">Zurück</string>
     <string name="app_maintenance_message">Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut.</string>
+    <string name="force_update_title">Update erforderlich</string>
+    <string name="force_update_message_android">Diese Version der App wird nicht mehr unterstützt. Bitte öffne den Play Store und aktualisiere die App.</string>
+    <string name="force_update_message_ios">Diese Version der App wird nicht mehr unterstützt. Bitte öffne den App Store und aktualisiere die App.</string>
+    <string name="force_update_installed_version">Installierte Version: %1$s</string>
     <string name="end_voting_confirm_poll_title">Umfrage beenden?</string>
     <string name="end_voting_confirm_potd_title">Spieler des Tages beenden?</string>
     <string name="end_voting_confirm_text">Die Abstimmung endet sofort für die ganze Mannschaft. Wer noch nicht abgestimmt hat, kann nicht mehr teilnehmen.</string>

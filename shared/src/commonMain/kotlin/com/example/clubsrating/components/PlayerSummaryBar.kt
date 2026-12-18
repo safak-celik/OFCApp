@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,16 +34,17 @@ import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.summary_ratings_label
 import com.example.clubsrating.dimensions.DimensionsImplementation
-import com.example.clubsrating.dimensions.HorizontalSpacerXXS
+import com.example.clubsrating.dimensions.HorizontalSpacerXS
 import com.example.clubsrating.dimensions.VerticalSpacer3XS
 import com.example.clubsrating.dimensions.VerticalSpacerXS
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
-import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
+import com.example.clubsrating.utils.ratingColor
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
+private val PLACE_BADGE_SIZE = 32.dp
 private const val MAX_RATING = 10
 
 @Composable
@@ -68,21 +70,7 @@ fun PlayerSummaryBar(
 
     LaunchedEffect(summary.playerName) { hasAnimatedOnce = true }
 
-    // Theme-abhängige Farben für UI-Text und Rahmen
-    val barColor =
-        when {
-            summary.averageRating < 5.0 -> AppColors.ErrorColor // Sanftes Rot
-            summary.averageRating < 7.9 -> AppColors.WarningColor // Sanftes Orange (themendynamisch)
-            else -> AppColors.PrimaryColor // Sanftes Grün
-        }
-
-    // Ursprüngliche harte Farben für die Progress Bar (nicht gethemed)
-    val progressBarColor =
-        when {
-            summary.averageRating < 5.0 -> AppColors.ErrorColor // Festes Rot
-            summary.averageRating < 7.9 -> AppColors.WarningColor // Festes Orange
-            else -> AppColors.PrimaryColor // Primary Color
-        }
+    val ratingTint = ratingColor(summary.averageRating)
 
     // Counts to the new average when a result arrives, together with the bar.
     val animatedAverage by animateFloatAsState(
@@ -113,23 +101,13 @@ fun PlayerSummaryBar(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) {
-                // Platzierung mit Badge-Look
-                Text(
-                    text = "#$place",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = progressBarColor,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .background(barColor.copy(alpha = 0.1f))
-                        .padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacing3XS),
-                )
-                HorizontalSpacerXXS()
+                RankBadge(rank = place, size = PLACE_BADGE_SIZE)
+                HorizontalSpacerXS()
                 Text(
                     text = summary.playerName,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
                 )
 
                 // Bewertung groß hervorheben
@@ -138,7 +116,7 @@ fun PlayerSummaryBar(
                         text = "$averageLabel",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Black,
-                        color = progressBarColor,
+                        color = ratingTint,
                     )
                     VerticalSpacer3XS()
                     Text(
@@ -172,8 +150,8 @@ fun PlayerSummaryBar(
                             Brush.linearGradient(
                                 colors =
                                 listOf(
-                                    progressBarColor,
-                                    progressBarColor.copy(alpha = 0.6f),
+                                    ratingTint,
+                                    ratingTint.copy(alpha = 0.6f),
                                 ),
                             ),
                         ),
@@ -193,4 +171,21 @@ fun PlayerSummaryBarPreview() {
             ratingCount = 15,
         )
     AppPreview { PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {}, place = 1) }
+}
+
+@ComponentPreviews
+@Composable
+private fun PlayerSummaryBarRankingPreview() {
+    AppPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
+            listOf(9.1, 8.0, 7.95, 5.2, 3.8).forEachIndexed { index, average ->
+                PlayerSummaryBar(
+                    summary = PlayerSummary(playerName = "Player ${index + 1}", averageRating = average, ratingCount = 12),
+                    place = index + 1,
+                    isHighlighted = index == 1,
+                    onClick = {},
+                )
+            }
+        }
+    }
 }

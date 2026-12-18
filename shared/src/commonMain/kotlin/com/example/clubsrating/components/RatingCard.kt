@@ -1,6 +1,9 @@
 package com.example.clubsrating.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -28,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -38,11 +43,14 @@ import clubsrating.composeapp.generated.resources.survey_rating_clear
 import clubsrating.composeapp.generated.resources.survey_rating_unselected
 import clubsrating.composeapp.generated.resources.survey_rating_value
 import com.example.clubsrating.dimensions.DimensionsImplementation
-import com.example.clubsrating.dimensions.HorizontalSpacerXS
 import com.example.clubsrating.domain.model.user.User
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
+import com.example.clubsrating.utils.ratingColor
 import org.jetbrains.compose.resources.stringResource
+
+private val INITIAL_CIRCLE_SIZE = 36.dp
+private const val SELECTED_SCALE = 1.06f
 
 @Composable
 fun RatingCard(
@@ -72,6 +80,7 @@ fun RatingCard(
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                PlayerInitial(user.name)
                 Text(
                     text = user.name,
                     modifier = Modifier.weight(1f),
@@ -103,7 +112,25 @@ fun RatingCard(
     }
 }
 
-/** The given rating; tapping it takes the rating back. */
+/** The first letter of the name in a soft circle, so the cards of a long list are easier to tell apart. */
+@Composable
+private fun PlayerInitial(name: String) {
+    Box(
+        modifier = Modifier
+            .size(INITIAL_CIRCLE_SIZE)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = name.trim().firstOrNull()?.uppercase().orEmpty(),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** The given rating in the colour of its band; tapping it takes the rating back. */
 @Composable
 private fun ClearableRatingBadge(
     playerName: String,
@@ -112,28 +139,28 @@ private fun ClearableRatingBadge(
 ) {
     val spacing = DimensionsImplementation.spacing
     val clearLabel = stringResource(Res.string.survey_rating_clear, playerName)
+    val color = ratingColor(rating)
     Row(
         modifier = Modifier
             .minimumInteractiveComponentSize()
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.15f))
             .clickable(onClickLabel = clearLabel, role = Role.Button, onClick = onClear)
-            .padding(horizontal = spacing.spacingXS, vertical = spacing.spacing2XS),
+            .padding(start = spacing.spacingS, end = spacing.spacingXS, top = spacing.spacing3XS, bottom = spacing.spacing3XS),
         horizontalArrangement = Arrangement.spacedBy(spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(Res.string.survey_rating_value, rating),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = color,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
         )
-        HorizontalSpacerXS()
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = clearLabel,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(18.dp),
+            tint = color,
         )
     }
 }
@@ -172,17 +199,26 @@ fun NumberRatingBar(
                         val isSelected = number == selectedRating
                         val background by animateColorAsState(
                             if (isSelected) {
-                                MaterialTheme.colorScheme.primary
+                                ratingColor(number)
                             } else {
                                 style.ratingUnselectedColor
                             },
                             label = "RatingBackground",
+                        )
+                        val scale by animateFloatAsState(
+                            targetValue = if (isSelected) SELECTED_SCALE else 1f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                            label = "RatingScale",
                         )
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                }
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(background)
                                 .drawBehind { drawRect(style.glossBrush) }
@@ -231,6 +267,23 @@ fun RatingCardPreview() {
 
     AppPreview {
         RatingCard(user = user, rating = user.rating, onRatingChange = {}, onRatingClear = {})
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun RatingCardBandsPreview() {
+    AppPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
+            listOf("Alex" to 9, "Sam" to 6, "Jordan" to 3, "Taylor" to 0).forEach { (name, rating) ->
+                RatingCard(
+                    user = User(hostUser = false, name = name, rating = rating),
+                    rating = rating,
+                    onRatingChange = {},
+                    onRatingClear = {},
+                )
+            }
+        }
     }
 }
 

@@ -227,7 +227,6 @@
     <string name="club_stats_stat_matches">Matches</string>
     <string name="club_stats_stat_rank">Top ranking</string>
     <string name="club_stats_current_division">Current league</string>
-    <string name="club_stats_current_season">Current season</string>
     <string name="club_stats_best_division">Highest league reached</string>
     <string name="club_stats_best_playoff_division">Best playoff division</string>
     <string name="club_stats_division_elite">Elite</string>
@@ -240,6 +239,7 @@
     <string name="club_compare_recent_results_error">Could not load recent matches.</string>
     <string name="club_stats_stat_goals_scored">Goals scored</string>
     <string name="club_stats_stat_goals_conceded">Goals conceded</string>
+    <string name="club_stats_stat_goal_difference">Goal difference</string>
     <string name="club_stats_stat_goals_per_match">Goals / Match</string>
     <string name="club_stats_stat_goals_conceded_per_match">Goals conceded / Match</string>
     <string name="club_stats_stat_unavailable">—</string>
@@ -247,12 +247,20 @@
     <string name="club_stats_stat_draws">Draws</string>
     <string name="club_stats_stat_losses">Losses</string>
     <string name="club_stats_recent_results_title">Last match results</string>
+    <string name="club_stats_recent_form">Form</string>
+    <string name="club_stats_result_win_short">W</string>
+    <string name="club_stats_result_draw_short">D</string>
+    <string name="club_stats_result_loss_short">L</string>
     <string name="club_stats_recent_results_empty">No matches yet</string>
     <string name="club_stats_recent_results_empty_desc">No matches were found for this match type. Choose another filter or reload the results.</string>
     <string name="club_stats_match_unknown_opponent">Unknown opponent (club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
     <string name="club_match_close">Close</string>
+    <string name="club_match_result_win">Win</string>
+    <string name="club_match_result_draw">Draw</string>
+    <string name="club_match_result_loss">Loss</string>
+    <string name="club_match_view_club">View club</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
     <string name="club_match_opponent_players">%1$s</string>
@@ -312,6 +320,7 @@
     <string name="club_compare_select">Select two teams to compare.</string>
     <string name="club_compare_start">Compare</string>
     <string name="club_compare_leading">Leading</string>
+    <string name="club_compare_categories_led">Categories led</string>
     <string name="club_compare_load_error">Could not load statistics.</string>
     <string name="club_compare_loading">Loading statistics…</string>
     <string name="club_search_favorites_info_open">Open information about favorites</string>
@@ -417,6 +426,12 @@
     <string name="player_ratings_chart_point_date">Date: %1$s</string>
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
+    <string name="player_ratings_max_rating">/ 10</string>
+    <string name="player_ratings_excluded_votes">Not counted</string>
+    <plurals name="player_ratings_vote_count">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
     <string name="player_ratings_no_poll_values">No poll values available.</string>
     <string name="player_ratings_invalid_info_title">Note on greyed-out ratings</string>
     <string name="player_ratings_invalid_info_message">Greyed-out rating values are not included in the average score.</string>
@@ -551,6 +566,7 @@
     <string name="calendar_empty_title">No events yet</string>
     <string name="calendar_empty_description">Once a host creates an event, you can accept or decline here.</string>
     <string name="calendar_load_error">Events could not be loaded.</string>
+    <string name="calendar_loading">Loading events …</string>
     <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
     <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>
     <string name="calendar_invalid_date">Choose a day between today and six months from now.</string>
@@ -812,6 +828,10 @@
     <string name="settings_section_help">Help</string>
     <string name="a11y_back">Back</string>
     <string name="app_maintenance_message">The app is currently undergoing maintenance. Please try again later.</string>
+    <string name="force_update_title">Update required</string>
+    <string name="force_update_message_android">This version of the app is no longer supported. Please open the Play Store and update the app.</string>
+    <string name="force_update_message_ios">This version of the app is no longer supported. Please open the App Store and update the app.</string>
+    <string name="force_update_installed_version">Installed version: %1$s</string>
     <string name="end_voting_confirm_poll_title">End the poll?</string>
     <string name="end_voting_confirm_potd_title">End player of the day?</string>
     <string name="end_voting_confirm_text">The vote ends immediately for the whole team. Anyone who hasn’t voted yet won’t be able to take part.</string>

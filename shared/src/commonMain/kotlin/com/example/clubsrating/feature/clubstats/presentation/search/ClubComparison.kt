@@ -14,7 +14,15 @@ internal data class ClubComparison(
     val recentWinRate: ComparisonWinner,
     val goalsPerMatch: ComparisonWinner,
     val concededPerMatch: ComparisonWinner,
-)
+) {
+    private val categories get() = listOf(currentDivision, bestDivision, rank, winRate, recentWinRate, goalsPerMatch, concededPerMatch)
+
+    /** In how many categories the first club leads. */
+    val firstLeads: Int get() = categories.count { it == ComparisonWinner.FIRST }
+
+    /** In how many categories the second club leads. */
+    val secondLeads: Int get() = categories.count { it == ComparisonWinner.SECOND }
+}
 
 internal fun compareClubStats(
     first: ClubStats,

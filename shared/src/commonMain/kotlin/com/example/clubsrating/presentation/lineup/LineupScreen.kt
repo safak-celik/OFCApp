@@ -56,6 +56,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -84,6 +85,7 @@ import clubsrating.composeapp.generated.resources.lineup_position_empty
 import clubsrating.composeapp.generated.resources.lineup_remove_player
 import clubsrating.composeapp.generated.resources.lineup_share_failed
 import com.example.clubsrating.components.AppModalBottomSheet
+import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.core.error.AppError
@@ -97,6 +99,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.roundToInt
 
 @Composable
@@ -281,7 +285,8 @@ internal fun FootballField(
                 .padding(DimensionsImplementation.spacing.spacingXS),
         )
 
-        val itemSize = 72.dp
+        val itemWidth = FIELD_ITEM_WIDTH
+        val itemHeight = FIELD_ITEM_HEIGHT
         val formationPositions = remember(state.selectedFormation) { state.formationPositions }
         formationPositions.forEach { fieldPosition ->
             val assignedPlayer = state.fieldPositions[fieldPosition.positionId]
@@ -294,10 +299,10 @@ internal fun FootballField(
                 Modifier
                     .offset {
                         IntOffset(
-                            x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
-                            y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
+                            x = (constraints.maxWidth * fieldPosition.x - itemWidth.toPx() / 2f).roundToInt(),
+                            y = (constraints.maxHeight * fieldPosition.y - itemHeight.toPx() / 2f).roundToInt(),
                         )
-                    }.size(itemSize),
+                    }.size(itemWidth, itemHeight),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -309,10 +314,22 @@ internal fun FootballField(
 
 @Composable
 private fun FieldLines(modifier: Modifier = Modifier) {
-    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
+    val primary = MaterialTheme.colorScheme.primary
+    val lineColor = primary.copy(alpha = 0.32f)
+    val stripeColor = primary.copy(alpha = 0.05f)
     Canvas(modifier = modifier) {
         val stroke = 2.dp.toPx()
         val penaltyBoxDepth = size.height * 0.15f
+        val goalBoxDepth = size.height * 0.06f
+        val spotRadius = 3.dp.toPx()
+        val penaltySpotY = penaltyBoxDepth * 0.72f
+
+        // Mown stripes across the pitch.
+        val stripeHeight = size.height / PITCH_STRIPES
+        for (index in 0 until PITCH_STRIPES step 2) {
+            drawRect(color = stripeColor, topLeft = Offset(0f, stripeHeight * index), size = Size(size.width, stripeHeight))
+        }
+
         drawRect(
             color = lineColor,
             topLeft = Offset(stroke, stroke),
@@ -331,21 +348,45 @@ private fun FieldLines(modifier: Modifier = Modifier) {
             center = Offset(size.width / 2f, size.height / 2f),
             style = Stroke(width = stroke),
         )
-        drawRect(
-            color = lineColor,
-            topLeft = Offset(size.width * 0.25f, stroke),
-            size = Size(size.width * 0.5f, penaltyBoxDepth),
-            style = Stroke(width = stroke),
-        )
-        drawRect(
-            color = lineColor,
-            topLeft = Offset(size.width * 0.25f, size.height - stroke - penaltyBoxDepth),
-            size = Size(size.width * 0.5f, penaltyBoxDepth),
-            style = Stroke(width = stroke),
-        )
+        drawCircle(color = lineColor, radius = spotRadius, center = Offset(size.width / 2f, size.height / 2f))
+
+        // Penalty box, goal box, penalty spot and the arc outside the box, mirrored for both ends.
+        val arcRadius = size.width * 0.12f
+        val boxToSpot = penaltyBoxDepth - penaltySpotY
+        val arcAngle = if (arcRadius > boxToSpot) (asin(boxToSpot / arcRadius) * 180f / PI.toFloat()) else null
+        listOf(true, false).forEach { isTop ->
+            val boxTop = if (isTop) stroke else size.height - stroke - penaltyBoxDepth
+            val goalTop = if (isTop) stroke else size.height - stroke - goalBoxDepth
+            val spotY = if (isTop) stroke + penaltySpotY else size.height - stroke - penaltySpotY
+            drawRect(
+                color = lineColor,
+                topLeft = Offset(size.width * 0.25f, boxTop),
+                size = Size(size.width * 0.5f, penaltyBoxDepth),
+                style = Stroke(width = stroke),
+            )
+            drawRect(
+                color = lineColor,
+                topLeft = Offset(size.width * 0.38f, goalTop),
+                size = Size(size.width * 0.24f, goalBoxDepth),
+                style = Stroke(width = stroke),
+            )
+            drawCircle(color = lineColor, radius = spotRadius, center = Offset(size.width / 2f, spotY))
+            if (arcAngle != null) {
+                drawArc(
+                    color = lineColor,
+                    startAngle = if (isTop) arcAngle else 180f + arcAngle,
+                    sweepAngle = 180f - 2f * arcAngle,
+                    useCenter = false,
+                    topLeft = Offset(size.width / 2f - arcRadius, spotY - arcRadius),
+                    size = Size(arcRadius * 2f, arcRadius * 2f),
+                    style = Stroke(width = stroke),
+                )
+            }
+        }
     }
 }
 
+/** A player marker: a round badge with the position and, once a player is assigned, the name under it. */
 @Composable
 private fun FieldPositionItem(
     positionId: LineupPositionId,
@@ -358,11 +399,12 @@ private fun FieldPositionItem(
 ) {
     val isAssigned = assignedPlayer != null
     val isClickable = isEditable || isAssigned
+    val primary = MaterialTheme.colorScheme.primary
 
     Column(
         modifier =
         modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(
                 enabled = isClickable,
                 onClick = {
@@ -372,53 +414,68 @@ private fun FieldPositionItem(
                         onReadOnlyClick()
                     }
                 },
-            ).background(
-                color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(18.dp),
-            ).border(
-                width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
-                shape = RoundedCornerShape(18.dp),
-                color =
-                if (isCurrentPlayerPosition) {
-                    AppColors.PrimaryColor
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-            ).padding(DimensionsImplementation.spacing.spacing3XS),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS, Alignment.CenterVertically),
     ) {
-        if (assignedPlayer == null) {
-            Icon(
-                imageVector = if (isEditable) Icons.Rounded.Add else Icons.Default.Person,
-                contentDescription = null,
-                tint = if (isEditable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp),
-            )
-        } else {
-            Text(
-                text = assignedPlayer.name,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
+        Box(
+            modifier = Modifier
+                .size(MARKER_SIZE)
+                // The ring marks the position of the signed-in player.
+                .then(if (isCurrentPlayerPosition) Modifier.border(2.dp, AppColors.PrimaryColor, CircleShape) else Modifier)
+                .padding(if (isCurrentPlayerPosition) 3.dp else 0.dp)
+                .background(
+                    color = if (isAssigned) primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                    shape = CircleShape,
+                )
+                .then(if (isAssigned) Modifier else Modifier.border(1.5.dp, primary.copy(alpha = 0.5f), CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                isAssigned -> Text(
+                    text = positionId.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 1,
+                )
+                else -> Icon(
+                    imageVector = if (isEditable) Icons.Rounded.Add else Icons.Default.Person,
+                    contentDescription = null,
+                    tint = if (isEditable) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
-        // Stays visible once a player is assigned, so a full lineup still shows who plays where.
+        // The position stays readable next to an empty marker, and the name tells who plays there.
         Text(
-            text = positionId.label,
-            style = if (isAssigned) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-            color = if (isAssigned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            text = assignedPlayer?.name ?: positionId.label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (isAssigned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
+            modifier = Modifier
+                .then(
+                    if (isAssigned) {
+                        Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(10.dp))
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(horizontal = DimensionsImplementation.spacing.spacing2XS, vertical = DimensionsImplementation.spacing.spacing4XS),
         )
     }
 }
 
 private const val SELECTION_GUARD_MILLIS = 350L
+private const val PITCH_STRIPES = 10
+private val MARKER_SIZE = 44.dp
+private val FIELD_ITEM_WIDTH = 72.dp
+
+// Room for the marker and a name on two lines.
+private val FIELD_ITEM_HEIGHT = 84.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -554,37 +611,44 @@ private fun PlayerSelectionRow(
     assignedElsewhere: LineupPositionId?,
     onClick: () -> Unit,
 ) {
+    val style = appDesignStyle()
+    val accent = if (assignedElsewhere != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
     Surface(
         modifier = Modifier.fillMaxWidth().selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         color = when {
-            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            isSelected -> style.selectionCardSelectedColor
             assignedElsewhere != null -> MaterialTheme.colorScheme.secondaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerLow
+            else -> style.containerColor
         },
         border = BorderStroke(
             1.dp,
             when {
-                isSelected -> MaterialTheme.colorScheme.primary
+                isSelected -> style.selectionCardSelectedBorderColor
                 assignedElsewhere != null -> MaterialTheme.colorScheme.secondary
-                else -> MaterialTheme.colorScheme.outlineVariant
+                else -> style.selectionCardBorderColor
             },
         ),
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingXS,
-                vertical = DimensionsImplementation.spacing.spacingXXS,
-            ),
+            modifier = Modifier
+                .drawBehind { drawRect(style.glossBrush) }
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingXS,
+                    vertical = DimensionsImplementation.spacing.spacingXXS,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = if (assignedElsewhere != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXXS).size(20.dp),
+            Box(
+                modifier = Modifier.size(36.dp).background(accent.copy(alpha = 0.15f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = player.name.trim().firstOrNull()?.uppercase().orEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
