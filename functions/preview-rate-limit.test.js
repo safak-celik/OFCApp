@@ -1,19 +1,18 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { deleteApp, getApp, getApps, initializeApp } = require("firebase-admin/app");
 
 // Who the invitation preview counts failed attempts against. Runs the real callable from index.js, because the
 // caller's address is read from the request there.
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-favorite-matches";
-let admin;
 let handlers;
 
 before(() => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
   process.env.GCLOUD_PROJECT = projectId;
-  admin = require("firebase-admin");
-  admin.initializeApp({ projectId });
+  initializeApp({ projectId });
   handlers = require("./index");
   require("firebase-functions").logger.info = () => {};
 });
@@ -23,7 +22,7 @@ beforeEach(async () => {
   assert.equal(response.ok, true);
 });
 after(async () => {
-  if (admin) await admin.app().delete();
+  if (getApps().length) await deleteApp(getApp());
 });
 
 function integration(name, callback) {

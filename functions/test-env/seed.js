@@ -17,7 +17,8 @@ const PROJECT_ID = "ofcapp-debug";
 process.env.GCLOUD_PROJECT = PROJECT_ID;
 process.env.GOOGLE_CLOUD_QUOTA_PROJECT = PROJECT_ID;
 
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
 const { Firestore } = require("@google-cloud/firestore");
 const registry = require("../team-registry");
 const { CLUB, MEMBERS, PLATFORM } = require("./fake-ea");
@@ -41,11 +42,11 @@ function gcloudToken() {
 
 function connect() {
   if (emulated) {
-    admin.initializeApp({ projectId: PROJECT_ID });
-    return { auth: admin.auth(), db: new Firestore({ projectId: PROJECT_ID }) };
+    initializeApp({ projectId: PROJECT_ID });
+    return { auth: getAuth(), db: new Firestore({ projectId: PROJECT_ID }) };
   }
   const token = gcloudToken();
-  admin.initializeApp({
+  initializeApp({
     projectId: PROJECT_ID,
     credential: { getAccessToken: async () => ({ access_token: token, expires_in: 3000 }) },
   });
@@ -55,7 +56,7 @@ function connect() {
   const authClient = new OAuth2Client();
   authClient.setCredentials({ access_token: token });
   authClient.quotaProjectId = PROJECT_ID;
-  return { auth: admin.auth(), db: new Firestore({ projectId: PROJECT_ID, authClient }) };
+  return { auth: getAuth(), db: new Firestore({ projectId: PROJECT_ID, authClient }) };
 }
 
 function password() {

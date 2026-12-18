@@ -1,6 +1,8 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const registry = require("./team-registry");
+const { deleteApp, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 // Team and account deletion against the Firestore emulator. Only Firebase Auth is faked.
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -31,9 +33,8 @@ const auth = {
 before(() => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
-  const admin = require("firebase-admin");
-  app = admin.initializeApp({ projectId }, "deletion-integration-tests");
-  db = app.firestore();
+  app = initializeApp({ projectId }, "deletion-integration-tests");
+  db = getFirestore(app);
 });
 beforeEach(async () => {
   if (!host) return;
@@ -42,7 +43,7 @@ beforeEach(async () => {
   assert.equal(response.ok, true);
 });
 after(async () => {
-  if (app) await app.delete();
+  if (app) await deleteApp(app);
 });
 
 function integration(name, callback, options = {}) {

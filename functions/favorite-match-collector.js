@@ -496,13 +496,15 @@ async function main() {
       (args.includes("--dry-run") && !args.includes("--once"))) {
     throw new Error("Usage: node favorite-match-collector.js [--once [--dry-run]] | --probe CLUB_ID PLATFORM");
   }
-  const admin = require("firebase-admin");
-  const app = admin.initializeApp({
-    credential: admin.credential.applicationDefault(),
+  const { applicationDefault, deleteApp, initializeApp } = require("firebase-admin/app");
+  const { getFirestore } = require("firebase-admin/firestore");
+  const { getMessaging } = require("firebase-admin/messaging");
+  const app = initializeApp({
+    credential: applicationDefault(),
     projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT,
   });
   try {
-    const options = { store: new FirestoreMatchStore(app.firestore()), messaging: app.messaging(), dryRun: args.includes("--dry-run") };
+    const options = { store: new FirestoreMatchStore(getFirestore(app)), messaging: getMessaging(app), dryRun: args.includes("--dry-run") };
     if (args.includes("--once")) {
       await runOnce(options);
       return;
@@ -527,7 +529,7 @@ async function main() {
       }
     }
   } finally {
-    await app.delete();
+    await deleteApp(app);
   }
 }
 
