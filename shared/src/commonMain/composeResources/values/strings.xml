@@ -204,7 +204,7 @@
     <string name="club_stats_division_elite">Elite</string>
     <string name="club_stats_division_number">Division %1$d</string>
     <string name="club_stats_division_unavailable">Nicht verfügbar</string>
-    <string name="club_stats_playoff_title">Saison</string>
+    <string name="club_stats_playoff_title">Rang</string>
     <string name="club_stats_playoff_season">Saison %1$s</string>
     <string name="club_stats_stat_win_rate">Winrate</string>
     <string name="club_compare_recent_win_rate">Winrate letzte 5 Spiele</string>

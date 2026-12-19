@@ -65,6 +65,7 @@ import com.example.clubsrating.components.appCardContainerColor
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.dimensions.DimensionsImplementation
+import com.example.clubsrating.dimensions.VerticalSpacer4XS
 import com.example.clubsrating.feature.clubstats.domain.model.ClubDivision
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayoffSeason
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
@@ -81,7 +82,8 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 private val CREST_SIZE = 72.dp
-private val PLAYOFF_CREST_SIZE = 20.dp
+private const val PLAYOFF_SEASONS_PER_TITLE_LINE = 2
+private val PLAYOFF_CREST_SIZE = 34.dp
 
 @Composable
 internal fun ClubStatsHeader(
@@ -197,41 +199,69 @@ private fun RankPill(rank: Int) {
 
 @Composable
 private fun PlayoffSeasons(seasons: List<ClubPlayoffSeason>) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(Res.string.club_stats_playoff_title),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        seasons.forEach { season ->
-            Row(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f), CircleShape)
-                    .padding(
-                        start = DimensionsImplementation.spacing.spacing3XS,
-                        end = DimensionsImplementation.spacing.spacingXS,
-                        top = DimensionsImplementation.spacing.spacing4XS,
-                        bottom = DimensionsImplementation.spacing.spacing4XS,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
-            ) {
-                Image(
-                    painter = painterResource(divisionCrest(season.division)),
-                    contentDescription = null,
-                    modifier = Modifier.size(PLAYOFF_CREST_SIZE),
-                )
-                Text(
-                    text = stringResource(Res.string.club_stats_playoff_season, season.season),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+    val spacing = DimensionsImplementation.spacing
+    if (seasons.size <= PLAYOFF_SEASONS_PER_TITLE_LINE) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.spacingXS, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayoffTitle()
+            seasons.forEach { PlayoffSeasonChip(it) }
         }
+        return
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+    ) {
+        PlayoffTitle(modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        VerticalSpacer4XS()
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.spacingXS, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            seasons.forEach { PlayoffSeasonChip(it) }
+        }
+    }
+}
+
+@Composable
+private fun PlayoffTitle(
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+) {
+    Text(
+        modifier = modifier,
+        textAlign = textAlign,
+        text = stringResource(Res.string.club_stats_playoff_title),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun PlayoffSeasonChip(season: ClubPlayoffSeason) {
+    Row(
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f), CircleShape)
+            .padding(vertical = DimensionsImplementation.spacing.spacing2XS,
+                horizontal = DimensionsImplementation.spacing.spacingXS),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
+        Image(
+            painter = painterResource(divisionCrest(season.division)),
+            contentDescription = null,
+            modifier = Modifier.size(PLAYOFF_CREST_SIZE),
+        )
+        Text(
+            text = stringResource(Res.string.club_stats_playoff_season, season.season),
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
