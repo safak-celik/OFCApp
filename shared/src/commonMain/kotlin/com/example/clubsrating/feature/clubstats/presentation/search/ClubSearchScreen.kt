@@ -129,13 +129,9 @@ import com.example.clubsrating.analytics.trackClubSelected
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.LoadingBar
-import com.example.clubsrating.components.error.LocalAppErrorSheet
-import com.example.clubsrating.components.error.ReportScreenError
-import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.config.ClubDefinition
-import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubDivision
 import com.example.clubsrating.feature.clubstats.domain.model.winRatePercent
@@ -155,8 +151,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val ERROR_SHEET_KEY = "club_search"
-
 @Composable
 fun ClubSearchScreen(
     viewModel: ClubSearchViewModel,
@@ -164,15 +158,6 @@ fun ClubSearchScreen(
 ) {
     TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
     val state = viewModel.state
-    val errorSheet = LocalAppErrorSheet.current
-    ReportScreenError(
-        key = ERROR_SHEET_KEY,
-        error = state.error?.let { ScreenError(it.toAppError(), hasData = state.clubs.isNotEmpty()) },
-        isLoading = state.isLoading || state.isRefreshing,
-        // Not on top of a dialog this screen is showing itself.
-        isSuppressed = state.showComparison || state.notificationPromptClub != null,
-        onRetry = { viewModel.onEvent(ClubSearchEvent.Retry) },
-    )
     var savedQuery by rememberSaveable { mutableStateOf(state.query) }
     LaunchedEffect(Unit) {
         if (state.query != savedQuery) viewModel.onEvent(ClubSearchEvent.UpdateQuery(savedQuery))
@@ -183,7 +168,6 @@ fun ClubSearchScreen(
         state = state,
         onEvent = {
             if (it is ClubSearchEvent.UpdateQuery) savedQuery = it.query
-            if (it is ClubSearchEvent.Refresh || it is ClubSearchEvent.Retry) errorSheet.onUserRetry(ERROR_SHEET_KEY)
             viewModel.onEvent(it)
         },
         onClubSelected = { club ->
